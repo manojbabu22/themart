@@ -1,0 +1,1190 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home | The Mart{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================
+       ELECTRONICS PAGE SPECIFIC STYLES
+    ========================================= */
+    .elec-container { max-width: 1440px; margin: 0 auto; padding: 0 40px; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #222; }
+    
+    .btn-dark { background: #222; color: #fff; padding: 10px 24px; border-radius: 4px; font-weight: 700; display: inline-block; }
+    .btn-white { background: #fff; color: #222; padding: 10px 24px; border-radius: 4px; font-weight: 700; display: inline-block; }
+    .btn-outline-pink { border: 1px solid var(--primary-pink); color: var(--primary-pink); padding: 8px 20px; border-radius: 4px; font-weight: 600; display: inline-block; }
+
+    /* --- 1. HERO SECTION (Sidebar + Banners) --- */
+    .el-hero {
+    display: flex;
+    gap: 30px;
+    margin: 30px 0 60px;
+    align-items: flex-start;
+}
+
+.el-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+}
+
+.el-sidebar .sale-title {
+    color: #ef5a5a;
+    font-weight: 800;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.el-cat-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.el-cat-list li {
+    margin-bottom: 14px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.el-banner-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 215px 120px 120px;
+    gap: 16px;
+}
+
+.banner-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    padding: 28px 22px;
+    isolation: isolate;
+}
+
+.banner-card h2,
+.banner-card h3,
+.banner-card p,
+.banner-card a,
+.banner-card span {
+    position: relative;
+    z-index: 2;
+}
+
+.banner-card img {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.b-main {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    background: #a9adb6;
+    color: #fff;
+    padding: 40px 28px;
+}
+
+.b-main h2 {
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.b-main p {
+    font-size: 14px;
+    line-height: 1.45;
+    color: rgba(255,255,255,0.92);
+    margin-bottom: 26px;
+    max-width: 240px;
+}
+
+.b-main img {
+    right: -5px;
+    bottom: -12px;
+    height: 118%;
+    width: auto;
+    object-fit: cover;
+}
+
+.b-side1 {
+    grid-column: 2;
+    grid-row: 1;
+    background: white;
+    color: #111;
+    padding: 26px 22px;
+}
+
+.b-side1 span {
+    color: #62c332;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-block;
+    margin-bottom: 8px;
+}
+
+.b-side1 h3 {
+    font-size: 18px;
+    line-height: 1.35;
+    font-weight: 800;
+    max-width: 150px;
+    margin-bottom: 20px;
+}
+
+.b-side1 img {
+    right: 12px;
+    top: 22px;
+    height: 72%;
+    width: auto;
+    object-fit: contain;
+}
+
+.b-sub1 {
+    grid-column: 1;
+    grid-row: 3;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    min-height: 120px;
+    padding: 22px 20px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    color: #111;
+}
+
+.b-sub1::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.55) 38%, rgba(255,255,255,0.08) 100%);
+    z-index: 1;
+}
+
+.banner-overlay-content {
+    position: relative;
+    z-index: 2;
+    max-width: 180px;
+}
+
+.b-sub1 h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.b-sub1 p {
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.b-sub1 p span {
+    color: var(--primary-pink);
+    font-weight: 700;
+}
+
+.b-sub1 a {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #111;
+    text-decoration: underline;
+    font-weight: 500;
+}
+
+.b-side2 {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    background: #22252b;
+    color: #fff;
+    padding: 24px 24px;
+}
+
+.b-side2 span {
+    font-size: 12px;
+    color: #a3a3a3;
+    display: inline-block;
+    margin-bottom: 8px;
+}
+
+.b-side2 h3 {
+    font-size: 18px;
+    line-height: 1.35;
+    font-weight: 800;
+    margin-bottom: 40px;
+    max-width: 120px;
+}
+
+.b-side2 p {
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+}
+
+.b-side2 .price-big {
+    color: var(--primary-pink);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.b-side2 img {
+    right: -4px;
+    bottom: -2px;
+    height: 100%;
+    width: auto;
+    object-fit: cover;
+}
+
+.btn-dark,
+.btn-white {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-height: 40px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.btn-dark {
+    background: #2d2d2d;
+    color: #fff;
+}
+
+.btn-white {
+    background: #fff;
+    color: #111;
+}
+
+@media (max-width: 1100px) {
+    .el-hero {
+        flex-direction: column;
+    }
+
+    .el-sidebar {
+        width: 100%;
+    }
+
+    .el-banner-grid {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .el-banner-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+    }
+
+    .b-main,
+    .b-side1,
+    .b-sub1,
+    .b-side2 {
+        grid-column: auto;
+        grid-row: auto;
+        min-height: 220px;
+    }
+
+    .b-main img,
+    .b-side1 img,
+    .b-sub1 img,
+    .b-side2 img {
+        height: 70%;
+    }
+}
+    .banner-card h2 { font-size: 32px; font-weight: 800; margin-bottom: 10px; line-height: 1.2; }
+    .banner-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 5px; }
+
+    /* --- 2. BRANDS & TOP CATEGORIES --- */
+    .brands-cats-wrap { display: flex; gap: 40px; margin-bottom: 60px; }
+    .sec-header-sm { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; width: 100%; }
+    .sec-header-sm h3 { font-size: 16px; font-weight: 800; text-transform: uppercase; }
+    .sec-header-sm a { font-size: 12px; color: #777; }
+    
+    .brands-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; align-items: center; }
+    .brands-grid img { width: 80px; height: 45px; opacity: 0.7; transition: 0.3s; }
+    .brands-grid img:hover { opacity: 1; }
+    .top-cats-grid { flex: 1; display: flex; justify-content: space-between; text-align: center; }
+    .top-cats-grid a { display: block; text-decoration: none; color: inherit; }
+    .top-cats-grid img { height: 80px; margin-bottom: 10px; }
+    .top-cats-grid span { display: block; font-size: 12px; font-weight: 700; }
+
+    /* --- 3. DEALS OF THE DAY --- */
+    .dod-section { margin-bottom: 60px; }
+    .dod-header { background: #f48b9b; color: #fff; padding: 15px 30px; border-radius: 8px 8px 0 0; display: flex; justify-content: space-between; }
+    .dod-header h2 { font-size: 18px; font-weight: 800; margin: 0; }
+    
+    .dod-card { display: flex; gap: 40px; border: 1px solid #eee; border-top: none; padding: 40px; background: #fff; border-radius: 0 0 8px 8px; }
+    .dod-gallery { flex: 1; display: flex; gap: 20px; }
+    .dod-thumbs { display: flex; flex-direction: column; gap: 10px; }
+    .dod-thumbs img { width: 60px; height: 60px; border: 1px solid #eee; border-radius: 6px; padding: 5px; cursor: pointer; }
+    .dod-main-img { flex: 1; text-align: center; position: relative; }
+    .dod-main-img img { max-height: 350px; max-width: 100%; object-fit: contain; }
+    .save-badge { position: absolute; top: 0; left: 0; background: #f48b9b; color: #fff; padding: 10px; border-radius: 6px; font-weight: 800; font-size: 14px; text-align: center; line-height: 1.2; }
+    
+    .dod-info { flex: 1.5; }
+    .dod-info h3 { font-size: 22px; font-weight: 800; margin: 10px 0; }
+    .dod-info a { text-decoration: none; color: inherit; }
+    .price-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .price-row .current { font-size: 28px; font-weight: 800; color: var(--primary-pink); }
+    .price-row .old { font-size: 16px; color: #777; text-decoration: line-through; }
+    .feature-list { padding-left: 20px; color: #555; font-size: 13px; margin-bottom: 20px; }
+    
+    .timer-boxes { display: flex; gap: 10px; margin-top: 20px; margin-bottom: 30px; }
+    .t-box { background: #f9f9f9; padding: 10px 15px; border-radius: 6px; text-align: center; min-width: 60px; }
+    .t-box strong { display: block; font-size: 20px; }
+    .t-box span { font-size: 11px; color: #777; }
+    
+    .stock-bar { width: 100%; height: 6px; background: #f9f9f9; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+    .stock-bar .fill { height: 100%; background: #f48b9b; }
+    
+    .green-promo { background: #62c332; color: #fff; text-align: center; padding: 15px; border-radius: 8px; margin-top: 20px; font-size: 14px; font-weight: 600; }
+
+    /* --- 4. PRODUCT CAROUSELS --- */
+    .el-section-header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 30px; }
+    .tabs { display: flex; gap: 30px; }
+    .tabs h2 { font-size: 18px; color: #aaa; cursor: pointer; margin: 0; }
+    .tabs h2.active { color: #222; font-weight: 800; }
+    
+    .product-slider { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 20px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+    .product-slider::-webkit-scrollbar { display: none; }
+    
+    .product-card { min-width: 240px; max-width: 240px; border: 1px solid transparent; padding: 20px; text-align: center; position: relative; scroll-snap-align: start; transition: 0.3s; }
+    .product-card:hover { border-color: #eee; border-radius: 8px; }
+    .product-card img { height: 160px; width: 100%; object-fit: contain; margin-bottom: 20px; }
+    .product-card a { text-decoration: none; color: inherit; }
+    .product-card h4 { font-size: 14px; font-weight: 700; height: 40px; overflow: hidden; margin: 10px 0; }
+    .product-card .price { font-size: 18px; font-weight: 800; color: var(--primary-pink); }
+    .product-card .old-price { font-size: 13px; color: #aaa; text-decoration: line-through; margin-left: 5px; }
+    .badge-circle { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: absolute; top: 10px; left: 10px; font-size: 10px; font-weight: 800; text-align: center; line-height: 1.1; z-index: 2; }
+    .badge-circle.pink { background: #f48b9b; color: #fff; }
+    .badge-circle.gray { background: #eee; color: #222; }
+
+    /* --- 5. PROMO GRIDS & COMBO SECTIONS --- */
+    .promo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 60px; }
+    .promo-item { border: 1px solid #eee; border-radius: 8px; overflow: hidden; text-align: center; padding-bottom: 20px; }
+    .promo-item img { width: 100%; height: 200px; object-fit: cover; }
+    .promo-item h4 { font-size: 16px; font-weight: 800; margin: 15px 0 5px; }
+    
+    .combo-section { margin-bottom: 60px; }
+    .combo-top { 
+        display: flex; 
+        gap: 30px; 
+        margin-bottom: 60px; 
+        align-items: stretch;
+    }
+
+    /* The Left Card Container */
+    .combo-banner { 
+    flex: 1; 
+    background: #f4f4f4; 
+    border-radius: 16px; 
+    /* Padding: Top, Right, Bottom, Left */
+    padding: 0px 0 0px 40px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between;
+    overflow: hidden; /* Ensures image doesn't bleed out of rounded corners */
+}
+
+  .banner-image { 
+    flex: 1; 
+    text-align: right; 
+    z-index: 1; 
+    padding: 0; 
+    display: flex;
+    justify-content: flex-end; 
+    align-items: flex-end;     
+    height: 100%;
+}
+
+.banner-image img { 
+    min-height: 100%; 
+    width: auto; 
+    object-fit: contain;
+    /* Optional: If you want it to overlap the container edge slightly */
+    margin-right: 0; 
+}
+
+.banner-text { 
+    flex: 1; 
+    z-index: 2; 
+    padding-right: 20px; /* Gives text breathing room from the image */
+}
+
+    /* Right Grid */
+  .combo-subcats { 
+        flex: 1; 
+        display: grid; 
+        grid-template-columns: repeat(3, 1fr); /* 2 columns for a clean 2x3 grid */
+        gap: 20px; 
+    }
+
+    .subcat-item { 
+        display: flex;         /* Enables side-by-side layout */
+        align-items: center;   /* Vertically centers image and text */
+        gap: 15px;             /* Space between image and text */
+        text-decoration: none; 
+        color: #222; 
+        padding: 10px;
+    }
+
+    .subcat-item img { 
+        width: 50px; 
+        height: 50px; 
+        object-fit: contain; 
+    }
+
+    .subcat-text { 
+        display: flex; 
+        flex-direction: column; /* Stacks Name and Items vertically */
+    }
+
+    .subcat-text strong { font-size: 14px; font-weight: 700; }
+    .subcat-text span { font-size: 12px; color: #888; }
+
+    /* Color Swatches inside the card */
+    .color-swatches { display: flex; gap: 10px; margin-top: 15px; }
+    .swatch { width: 15px; height: 15px; border-radius: 50%; border: 1px solid #ddd; }
+    /* --- 6. CATEGORY CLUSTERS --- */
+   .cat-clusters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 46px;
+    margin-bottom: 60px;
+}
+
+.cluster-block {
+    min-width: 0;
+}
+
+.cluster-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+}
+
+.cluster-top h3 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+    color: #111;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+}
+
+.cluster-top a {
+    font-size: 12px;
+    color: #7b7b7b;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.cluster-top a:hover {
+    color: var(--primary-pink);
+}
+
+.cluster-banner {
+    height: 188px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #203b70 0%, #2c4d8e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cluster-banner-only-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+}
+
+
+
+
+
+.cluster-divider {
+    height: 1px;
+    background: #ececec;
+    margin-bottom: 30px;
+}
+
+.cluster-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 26px 18px;
+    text-align: center;
+}
+
+.cluster-grid a {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.cluster-item {
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.cluster-item:hover {
+    transform: translateY(-3px);
+}
+
+.cluster-grid .circle {
+    width: 120px;
+    height: 120px;
+    background: #edf1f7;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.cluster-grid .circle img {
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+}
+
+.cluster-grid .circle i {
+    font-size: 34px;
+    color: #4a4a4a;
+}
+
+.cluster-grid strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.4;
+}
+
+.cluster-grid span {
+    display: block;
+    font-size: 12px;
+    color: #7d7d7d;
+    margin-top: 2px;
+}
+
+@media (max-width: 1100px) {
+    .cat-clusters {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .cluster-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .cluster-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cluster-grid .circle {
+        width: 100px;
+        height: 100px;
+    }
+
+    .cluster-grid .circle img {
+        width: 68px;
+        height: 68px;
+    }
+
+    .cluster-banner {
+        height: 170px;
+        padding: 24px 22px;
+    }
+}
+
+    /* --- 7. NEWSLETTER MODAL --- */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: 0.3s; }
+    .modal-overlay.active { visibility: visible; opacity: 1; }
+    .nl-modal { background: #fff; width: 800px; height: 450px; border-radius: 8px; display: flex; overflow: hidden; position: relative; }
+    .nl-close { position: absolute; top: 15px; right: 15px; background: #f48b9b; color: #fff; border: none; width: 30px; height: 30px; border-radius: 4px; font-size: 18px; cursor: pointer; z-index: 10; }
+    .nl-img { flex: 1; background: url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80') center/cover; position: relative; }
+    .nl-form { flex: 1; padding: 50px 40px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+    .nl-form h2 { font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+    .nl-form input { width: 100%; padding: 15px; border: 1px solid #eee; border-radius: 6px; margin: 20px 0; outline: none; }
+    .nl-form button { background: #222; color: #fff; padding: 15px 40px; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; width: fit-content; margin: 0 auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="elec-container">
+
+    <div class="modal-overlay" id="nlModal">
+        <div class="nl-modal">
+            <button class="nl-close" onclick="document.getElementById('nlModal').classList.remove('active')">&times;</button>
+            <div class="nl-img"></div>
+            <form class="nl-form" action="{% url 'store:newsletter_subscribe' %}" method="POST">
+                {% csrf_token %}
+                <h2>Subscribe Newsletter</h2>
+                <p>Subscribe to <strong>TheMart</strong> to get latest products and discount updates.</p>
+                <input type="email" name="email" placeholder="Enter your email address..." required>
+                <button type="submit">SUBSCRIBE</button>
+            </form>
+        </div>
+    </div>
+
+    <section class="el-hero">
+        <aside class="el-sidebar">
+            <h4 class="sale-title">SALE 40% OFF</h4>
+            <ul class="el-cat-list">
+                {% for category in sidebar_categories %}
+                    <li><a href="{% url 'store:shop' %}?category={{ category.slug }}">{{ category.name }}</a></li>
+                {% empty %}
+                    <li><p>No categories found.</p></li>
+                {% endfor %}
+            </ul>
+        </aside>
+        
+       <div class="el-banner-grid">
+
+    <div class="banner-card b-main">
+        <h2>Noise Cancelling<br>Headphone</h2>
+        <p>Boso Over-Ear Headphone<br>Wifi, Voice Assistant,<br>Low Latency Game Mode</p>
+        <a href="#" class="btn-white">BUY NOW</a>
+        <img src="{% static 'store/image/hbanner.jpeg' %}" alt="Headphone">
+    </div>
+
+    <div class="banner-card b-side1">
+        <span>XOMIA</span>
+        <h3>Sport Water<br>Resistance Watch</h3>
+        <a href="#" class="btn-dark">SHOP NOW</a>
+        <img src="{% static 'store/image/sportswatch.webp' %}" alt="Watch">
+    </div>
+
+    <div class="banner-card b-sub1" style="background-image: url('{% static "store/image/ps.jpg" %}');">
+    <div class="banner-overlay-content">
+        <h3>Sono Playgo 5</h3>
+        <p>from <span>$569</span></p>
+        <a href="#">DISCOVER NOW</a>
+    </div>
+</div>
+
+    <div class="banner-card b-side2">
+        <span>OKODO</span>
+        <h3>HERO 11+<br>BLACK</h3>
+        <p>FROM</p>
+        <div class="price-big">$169</div>
+        <img src="{% static 'store/image/gopro.jpeg' %}" alt="Action camera">
+    </div>
+
+</div>
+    </section>
+
+    <section class="brands-cats-wrap">
+        <div style="flex: 1;">
+    <div class="sec-header-sm">
+        <h3>FEATURED BRANDS</h3>
+        <a href="#">View All</a>
+    </div>
+    <div class="brands-grid">
+        <img src="{% static 'store/image/brand/apple.png' %}" alt="Brand 1">
+        <img src="{% static 'store/image/brand/digitek.png' %}" alt="Brand 2">
+        <img src="{% static 'store/image/brand/tekreact.png' %}" alt="Brand 3">
+        <img src="{% static 'store/image/brand/grafbase.jpg' %}" alt="Brand 4">
+        <img src="{% static 'store/image/brand/msi.png' %}" alt="Brand 5">
+        <img src="{% static 'store/image/brand/ohbear.png' %}" alt="Brand 6">
+        <img src="{% static 'store/image/brand/oak.jpg' %}" alt="Brand 7">
+        <img src="{% static 'store/image/brand/snyk.webp' %}" alt="Brand 8">
+    </div>
+</div>
+        <div style="flex: 1;">
+            <div class="sec-header-sm">
+                <h3>TOP CATEGORIES</h3>
+                <a href="{% url 'store:categories' %}">View All</a>
+            </div>
+            <div class="top-cats-grid">
+                {% for cat in top_categories|slice:":4" %}
+                    <div>
+                        <a href="{% url 'store:shop' %}?category={{ cat.slug }}">
+                            <img src="{% if cat.image %}{{ cat.image.url }}{% else %}{% static 'images/placeholder-cat.png' %}{% endif %}" alt="{{ cat.name }}">
+                            <span>{{ cat.name }}</span>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="dod-section">
+        <div class="dod-header">
+            <h2>DEALS OF THE DAY</h2>
+        </div>
+        {% for deal in deals_of_the_day|slice:":1" %}
+            <div class="dod-card">
+                <div class="dod-gallery">
+                    <div class="dod-thumbs">
+                        {% for img in deal.extra_images.all|slice:":2" %}
+                            <img src="{{ img.image.url }}" alt="thumb">
+                        {% endfor %}
+                    </div>
+                    <div class="dod-main-img">
+                        {% if deal.original_price and deal.original_price > deal.price %}
+                            <div class="save-badge">SAVE<br>${{ deal.original_price|add:"-"|add:deal.price }}</div>
+                        {% endif %}
+                        <a href="{% url 'store:product_detail' deal.slug %}" class="quick-view-trigger">
+                            <img src="{% if deal.image %}{{ deal.image.url }}{% endif %}" alt="{{ deal.name }}">
+                        </a>
+                    </div>
+                </div>
+                <div class="dod-info">
+                    <span style="color: #aaa; font-size: 13px;">({{ deal.review_count }})</span>
+                    <h3><a href="{% url 'store:product_detail' deal.slug %}" class="quick-view-trigger">{{ deal.name }}</a></h3>
+                    <div class="price-row">
+                        <span class="current">${{ deal.price }}</span>
+                        {% if deal.original_price %}
+                            <span class="old">${{ deal.original_price }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if deal.description %}
+                        <div class="feature-list">
+                            {{ deal.description|safe|truncatewords:20 }}
+                        </div>
+                    {% endif %}
+                    
+                    <div style="font-weight: 700; font-size: 12px;">HURRY UP! PROMOTION WILL EXPIRE SOON</div>
+                    <div class="timer-boxes">
+                        <div class="t-box"><strong>-162</strong><span>d</span></div>
+                        <div class="t-box"><strong>-9</strong><span>h</span></div>
+                        <div class="t-box"><strong>-32</strong><span>m</span></div>
+                    </div>
+                    
+                    <div style="font-size: 12px; color: #555;">Sold: <strong>{{ deal.stock|add:"26" }} / {{ deal.stock|add:"100" }}</strong></div>
+                    <div class="stock-bar">
+                        <div class="fill" style="width: 35%;"></div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p style="padding: 20px; border: 1px solid #eee; background: #fff;">No deals available today.</p>
+        {% endfor %}
+        <div class="green-promo">🌟 Member get FREE SHIPPING* with no order minimum! *Restriction apply. <u>Try free 30-days trial!</u></div>
+    </section>
+
+    <section style="margin-bottom: 60px;">
+        <div class="el-section-header">
+            <div class="tabs">
+                <h2 class="active">BEST SELLERS</h2>
+            </div>
+            <a href="{% url 'store:shop' %}" style="font-size: 14px; color: #777;">View All</a>
+        </div>
+        <div class="product-slider">
+            {% for product in best_sellers %}
+                <div class="product-card">
+                    {% if product.original_price and product.original_price > product.price %}
+                        <div class="badge-circle pink">SAVE<br>${{ product.original_price|add:"-"|add:product.price }}</div>
+                    {% elif product.is_new_arrival %}
+                        <div class="badge-circle gray">NEW</div>
+                    {% endif %}
+                    
+                    <a href="{% url 'store:product_detail' product.slug %}" class="quick-view-trigger">
+                        <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/placeholder.png' %}{% endif %}" alt="{{ product.name }}">
+                    </a>
+                    <div style="color: #aaa; font-size: 12px; margin-bottom: 5px;">({{ product.review_count|default:"0" }})</div>
+                    <h4><a href="{% url 'store:product_detail' product.slug %}" class="quick-view-trigger">{{ product.name|truncatechars:45 }}</a></h4>
+                    <div>
+                        <span class="price">${{ product.price }}</span> 
+                        {% if product.original_price %}
+                            <span class="old-price">${{ product.original_price }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section style="margin-bottom: 60px;">
+        <h2 style="font-size: 18px; font-weight: 800; margin-bottom: 20px;">BRAND NEW FOR YOU</h2>
+        <div class="promo-grid">
+            {% for promo in new_arrivals|slice:":4" %}
+                <div class="promo-item">
+                    <img src="{% if promo.image %}{{ promo.image.url }}{% endif %}" alt="{{ promo.name }}">
+                    <h4>{{ promo.name|truncatechars:30 }}</h4>
+                    <a href="{% url 'store:product_detail' promo.slug %}" class="btn-outline-pink quick-view-trigger">SHOP NOW</a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="combo-section">
+        <div class="el-section-header">
+            <h2 style="font-size: 18px; font-weight: 800; margin: 0;">TOP CELLPHONES & TABLETS</h2>
+            <a href="{% url 'store:shop' %}?category=cellphones" style="font-size: 14px; color: #777;">View All</a>
+        </div>
+        <div class="combo-top">
+    <div class="combo-banner">
+        <div class="banner-text">
+            <h3>Redmi Note 15 5G</h3>
+            <p style="color: #666; margin-bottom: 20px;">Rise to the challenge</p>
+            <a href="{{ cellphone_banner.button_link }}" class="btn-dark" style="border-radius: 6px;">SHOP NOW</a>
+            
+            <div class="color-swatches">
+                <div class="swatch" style="background: #aed6f1;" title="Glacier Blue"></div>
+                <div class="swatch" style="background: #333;" title="Black"></div>
+                <div class="swatch" style="background: #d2b4de;" title="Mist Purple"></div>
+            </div>
+        </div>
+        <div class="banner-image">
+        {% if cellphone_banner.background_image %}
+            <img src="{{ cellphone_banner.background_image.url }}" alt="Product">
+        {% else %}
+            <img src="{% static 'store/image/banner.png' %}" alt="Product">
+        {% endif %}
+    </div>
+    </div>
+
+    <div class="combo-subcats">
+        {% for sub in cellphone_subcats|slice:":6" %}
+            <a href="{% url 'store:shop' %}?category={{ sub.slug }}" class="subcat-item">
+                <img src="{% if sub.image %}{{ sub.image.url }}{% else %}{% static 'images/placeholder-cat.png' %}{% endif %}" alt="{{ sub.name }}">
+                <strong>{{ sub.name }}</strong>
+                <span>{{ sub.product_count }} Items</span>
+            </a>
+        {% empty %}
+            <div class="subcat-item"><img src="{% static 'store/image/sp.webp' %}"><strong>iPhone</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/redmi 15.jpg' %}"><strong>Android</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/sp.webp' %}"><strong>5G</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/game.jpg' %}"><strong>Gaming</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/redmi 15.jpg' %}"><strong>Xiaomi</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/headphone.webp' %}"><strong>Access</strong></div>
+        {% endfor %}
+    </div>
+</div>
+        <div class="product-slider">
+            {% for product in cellphones %}
+                <div class="product-card">
+                    {% if product.original_price and product.original_price > product.price %}
+                        <div class="badge-circle pink">SAVE<br>${{ product.original_price|add:"-"|add:product.price }}</div>
+                    {% elif product.is_new_arrival %}
+                        <div class="badge-circle gray">NEW</div>
+                    {% endif %}
+                    
+                    <a href="{% url 'store:product_detail' product.slug %}" class="quick-view-trigger">
+                        <img src="{% if product.image %}{{ product.image.url }}{% endif %}" alt="{{ product.name }}">
+                    </a>
+                    <div style="color: #aaa; font-size: 12px; margin-bottom: 5px;">({{ product.review_count|default:"0" }})</div>
+                    <h4><a href="{% url 'store:product_detail' product.slug %}" class="quick-view-trigger">{{ product.name|truncatechars:35 }}</a></h4>
+                    <div>
+                        <span class="price">${{ product.price }}</span>
+                        {% if product.original_price %}
+                            <span class="old-price">${{ product.original_price }}</span>
+                        {% endif %}
+                    </div>
+                    <div style="margin-top:10px;">
+                        <span style="display: inline-block; font-size: 10px; font-weight: 700; color: #ff4b68; background: #fff0f2; padding: 3px 8px; border-radius: 4px; margin-bottom: 5px;">FREE SHIPPING</span>
+                        <div style="font-size: 12px; color: #555;">In stock</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="combo-section">
+        <div class="el-section-header">
+            <h2 style="font-size: 18px; font-weight: 800; margin: 0;">BEST LAPTOPS & COMPUTERS</h2>
+            <a href="{% url 'store:shop' %}?category=laptops" style="font-size: 14px; color: #777;">View All</a>
+        </div>
+        <div class="combo-top">
+    <div class="combo-banner">
+        <div class="banner-text">
+            <h3>Mobok 2<br>Superchard<br>By M2</h3>
+            <p style="color: #666; margin-bottom: 20px;">Start from $1,199</p>
+            <a href="{{ cellphone_banner.button_link }}" class="btn-dark" style="border-radius: 6px;">SHOP NOW</a>
+            
+           
+        </div>
+        <div class="banner-image">
+        {% if cellphone_banner.background_image %}
+            <img src="{{ cellphone_banner.background_image.url }}" alt="Product">
+        {% else %}
+            <img src="{% static 'store/image/laptop.avif' %}" alt="Laptop">
+        {% endif %}
+    </div>
+    </div>
+
+    <div class="combo-subcats">
+        {% for sub in cellphone_subcats|slice:":6" %}
+            <a href="{% url 'store:shop' %}?category={{ sub.slug }}" class="subcat-item">
+                <img src="{% if sub.image %}{{ sub.image.url }}{% else %}{% static 'images/placeholder-cat.png' %}{% endif %}" alt="{{ sub.name }}">
+                <strong>{{ sub.name }}</strong>
+                <span>{{ sub.product_count }} Items</span>
+            </a>
+        {% empty %}
+            <div class="subcat-item"><img src="{% static 'store/image/mac.jpg' %}"><strong>Macbook</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/case1.jpg' %}"><strong>Gaming PC</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/lap1.jpg' %}"><strong>Laptop Office</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/lap2.jpg' %}"><strong>Laptop 15"</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/mac1.jpg' %}"><strong>M1 2023</strong></div>
+            <div class="subcat-item"><img src="{% static 'store/image/lap2.jpg' %}"><strong>Secondhand</strong></div>
+        {% endfor %}
+    </div>
+</div>
+       
+
+        <div class="product-slider">
+            {% for product in laptops %}
+                <div class="product-card">
+                    {% if product.original_price and product.original_price > product.price %}
+                        <div class="badge-circle pink">SAVE<br>${{ product.original_price|add:"-"|add:product.price }}</div>
+                    {% elif product.is_new_arrival %}
+                        <div class="badge-circle gray" style="background:#222; color:#fff;">NEW</div>
+                    {% endif %}
+                    
+                    <a href="{% url 'store:product_detail' product.slug %}" class="quick-view-trigger">
+                        <img src="{% if product.image %}{{ product.image.url }}{% endif %}" alt="{{ product.name }}">
+                    </a>
+                    <div style="color: #aaa; font-size: 12px; margin-bottom: 5px;">({{ product.review_count|default:"0" }})</div>
+                    <h4><a href="{% url 'store:product_detail' product.slug %}" class="quick-view-trigger">{{ product.name|truncatechars:35 }}</a></h4>
+                    <div>
+                        <span class="price">${{ product.price }}</span>
+                        {% if product.original_price %}
+                            <span class="old-price">${{ product.original_price }}</span>
+                        {% endif %}
+                    </div>
+                    <div style="margin-top:10px;">
+                        <span style="display: inline-block; font-size: 10px; font-weight: 700; color: #ff4b68; background: #fff0f2; padding: 3px 8px; border-radius: 4px; margin-bottom: 5px;">FREE SHIPPING</span>
+                        <div style="font-size: 12px; color: #555;">In stock</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="cat-clusters">
+
+    <div class="cluster-block">
+        <div class="cluster-top">
+            <h3>AUDIOS & CAMERAS</h3>
+            <a href="{% url 'store:shop' %}?category=audios-cameras">View All</a>
+        </div>
+
+        <div class="cluster-banner speaker-banner">
+    <img src="{% static 'store/image/sbanner.webp' %}" alt="Speaker banner" class="cluster-banner-only-img">
+</div>
+
+        <div class="cluster-divider"></div>
+
+        <div class="cluster-grid">
+            {% for sub in audio_camera_subcats|slice:":4" %}
+                <div class="cluster-item">
+                    <a href="{% url 'store:shop' %}?category={{ sub.slug }}">
+                        <div class="circle">
+                            {% if sub.image %}
+                                <img src="{{ sub.image.url }}" alt="{{ sub.name }}">
+                            {% else %}
+                                {% if "speaker" in sub.name|lower %}
+                                    <i class="fas fa-volume-up"></i>
+                                {% elif "camera" in sub.name|lower %}
+                                    <i class="fas fa-camera"></i>
+                                {% elif "ear" in sub.name|lower or "bud" in sub.name|lower or "head" in sub.name|lower %}
+                                    <i class="fas fa-headphones"></i>
+                                {% else %}
+                                    <i class="fas fa-microphone"></i>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <strong>{{ sub.name }}</strong>
+                        <span>{{ sub.product_count|default:"12" }} Items</span>
+                    </a>
+                </div>
+            {% empty %}
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-volume-up"></i></div>
+                        <strong>Speaker</strong>
+                        <span>12 Items</span>
+                    </a>
+                </div>
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-camera"></i></div>
+                        <strong>DSLR Camera</strong>
+                        <span>9 Items</span>
+                    </a>
+                </div>
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-headphones"></i></div>
+                        <strong>Earbuds</strong>
+                        <span>5 Items</span>
+                    </a>
+                </div>
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-microphone"></i></div>
+                        <strong>Microphone</strong>
+                        <span>12 Items</span>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="cluster-block">
+        <div class="cluster-top">
+            <h3>GAMING</h3>
+            <a href="{% url 'store:shop' %}?category=gaming">View All</a>
+        </div>
+
+        <div class="cluster-banner gaming-banner">
+    <img src="{% static 'store/image/gbanner.webp' %}" alt="Speaker banner" class="cluster-banner-only-img">
+</div>
+
+        <div class="cluster-divider"></div>
+
+        <div class="cluster-grid">
+            {% for sub in gaming_subcats|slice:":4" %}
+                <div class="cluster-item">
+                    <a href="{% url 'store:shop' %}?category={{ sub.slug }}">
+                        <div class="circle">
+                            {% if sub.image %}
+                                <img src="{{ sub.image.url }}" alt="{{ sub.name }}">
+                            {% else %}
+                                {% if "monitor" in sub.name|lower %}
+                                    <i class="fas fa-desktop"></i>
+                                {% elif "chair" in sub.name|lower %}
+                                    <i class="fas fa-chair"></i>
+                                {% elif "controller" in sub.name|lower or "gamepad" in sub.name|lower %}
+                                    <i class="fas fa-gamepad"></i>
+                                {% else %}
+                                    <i class="fas fa-keyboard"></i>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <strong>{{ sub.name }}</strong>
+                        <span>{{ sub.product_count|default:"28" }} Items</span>
+                    </a>
+                </div>
+            {% empty %}
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-desktop"></i></div>
+                        <strong>Monitors</strong>
+                        <span>28 Items</span>
+                    </a>
+                </div>
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-chair"></i></div>
+                        <strong>Chair</strong>
+                        <span>12 Items</span>
+                    </a>
+                </div>
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-gamepad"></i></div>
+                        <strong>Controller</strong>
+                        <span>9 Items</span>
+                    </a>
+                </div>
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-keyboard"></i></div>
+                        <strong>Keyboards</strong>
+                        <span>30 Items</span>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="cluster-block">
+        <div class="cluster-top">
+            <h3>OFFICE EQUIPMENTS</h3>
+            <a href="{% url 'store:shop' %}?category=office">View All</a>
+        </div>
+
+       <div class="cluster-banner projector-banner">
+    <img src="{% static 'store/image/lbanner.jpg' %}" alt="Speaker banner" class="cluster-banner-only-img">
+</div>
+
+        <div class="cluster-divider"></div>
+
+        <div class="cluster-grid">
+            {% for sub in office_subcats|slice:":4" %}
+                <div class="cluster-item">
+                    <a href="{% url 'store:shop' %}?category={{ sub.slug }}">
+                        <div class="circle">
+                            {% if sub.image %}
+                                <img src="{{ sub.image.url }}" alt="{{ sub.name }}">
+                            {% else %}
+                                {% if "print" in sub.name|lower %}
+                                    <i class="fas fa-print"></i>
+                                {% elif "network" in sub.name|lower or "wifi" in sub.name|lower or "router" in sub.name|lower %}
+                                    <i class="fas fa-wifi"></i>
+                                {% elif "projector" in sub.name|lower %}
+                                    <i class="fas fa-video"></i>
+                                {% else %}
+                                    <i class="fas fa-shield-alt"></i>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <strong>{{ sub.name }}</strong>
+                        <span>{{ sub.product_count|default:"9" }} Items</span>
+                    </a>
+                </div>
+            {% empty %}
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-print"></i></div>
+                        <strong>Printers</strong>
+                        <span>9 Items</span>
+                    </a>
+                </div>
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-wifi"></i></div>
+                        <strong>Network</strong>
+                        <span>90 Items</span>
+                    </a>
+                </div>
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-shield-alt"></i></div>
+                        <strong>Security</strong>
+                        <span>12 Items</span>
+                    </a>
+                </div>
+                <div class="cluster-item">
+                    <a href="#">
+                        <div class="circle"><i class="fas fa-video"></i></div>
+                        <strong>Projectors</strong>
+                        <span>12 Items</span>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Handles the Newsletter Modal Pop-up automatically
+    document.addEventListener("DOMContentLoaded", function() {
+        // Uncomment to show modal after 2 seconds
+        // setTimeout(() => {
+        //     document.getElementById('nlModal').classList.add('active');
+        // }, 2000);
+    });
+</script>
+{% endblock %}

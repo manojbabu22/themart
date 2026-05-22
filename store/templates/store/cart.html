@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Main Layout */
+    .cart-container { max-width: 1200px; margin: 50px auto; padding: 0 40px; font-family: sans-serif; }
+    .cart-wrapper { display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start; }
+    
+    /* Left Side: Table Container */
+    .cart-table-container { border: 1px solid #eee; background: #fff; width: 100%; }
+    .cart-table { width: 100%; border-collapse: collapse; }
+    .cart-table th { text-align: left; padding: 20px 25px; color: #555; font-weight: 600; font-size: 14px; border-bottom: 1px solid #eee; }
+    .cart-table th.center { text-align: center; }
+    .cart-table td { padding: 30px 25px; color: #555; font-size: 15px; border-bottom: 1px solid #eee; }
+    
+    /* Product Info in Table */
+    .cart-product { display: flex; align-items: center; gap: 20px; }
+    .cart-product img { width: 70px; height: 70px; object-fit: cover; background: #f8f8f8; }
+    
+    /* Quantity Control */
+    .qty-control { display: inline-flex; border: 1px solid #e2e2e2; border-radius: 4px; overflow: hidden; height: 42px; }
+    .qty-btn { width: 40px; background: #fff; border: none; cursor: pointer; color: #555; font-size: 16px; }
+    .qty-input { width: 45px; background: #e8e8e8; border: none; text-align: center; font-size: 14px; color: #333; outline: none; pointer-events: none; }
+    
+    /* Coupon & Update Cart Row */
+    .cart-actions-row { display: flex; justify-content: space-between; align-items: center; padding: 25px; }
+    .coupon-group { display: flex; gap: 15px; }
+    .pill-input { padding: 12px 25px; border: 1px solid #e2e2e2; border-radius: 25px; outline: none; width: 180px; color: #555; font-size: 14px; box-sizing: border-box; }
+    .pill-btn { padding: 12px 25px; background: #f4f5f7; border: 1px solid #f4f5f7; border-radius: 25px; font-weight: 500; cursor: pointer; color: #3a3b58; font-size: 13px; transition: background 0.2s; }
+    .pill-btn:hover { background: #e2e3e5; }
+
+    /* Right Side: Totals Box */
+    .cart-totals-box { border: 1px solid #eee; padding: 35px; background: #fff; }
+    .cart-totals-box h3 { margin-top: 0; font-size: 16px; font-weight: 500; color: #333; margin-bottom: 25px; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 15px; color: #333; }
+    .summary-row.shipping { align-items: flex-start; }
+    .summary-row.total { font-size: 16px; margin-bottom: 30px; font-weight: 500; }
+    
+    .dashed-divider { border: 0; border-top: 1px dashed #ddd; margin: 20px 0; }
+    
+    /* Shipping Calculator Forms */
+    .shipping-info { flex-grow: 1; padding-left: 10px; }
+    .shipping-desc { font-size: 11px; color: #888; line-height: 1.5; margin: 0 0 20px 0; }
+    .shipping-calc-title { margin: 0 0 12px 0; font-size: 14px; font-weight: 500; color: #555; }
+    .shipping-input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #ddd; color: #555; background: #fff; outline: none; box-sizing: border-box; }
+    .shipping-input:last-of-type { margin-bottom: 20px; }
+    
+    /* Checkout Button */
+    .btn-checkout { display: block; text-align: center; background: #f2929c; color: #fff; width: 100%; padding: 16px; border-radius: 30px; border: none; cursor: pointer; font-size: 14px; text-decoration: none; box-sizing: border-box; transition: background 0.2s; }
+    .btn-checkout:hover { background: #e87b7b; }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .cart-wrapper { grid-template-columns: 1fr; }
+        .cart-actions-row { flex-direction: column; gap: 15px; align-items: stretch; }
+        .coupon-group { flex-direction: column; gap: 15px; }
+        .pill-input { width: 100%; }
+    }
+</style>
+
+<div class="cart-container">
+    <div class="cart-wrapper">
+        
+        <div class="cart-table-container">
+            <table class="cart-table">
+    <thead>
+        <tr>
+            <th>PRODUCT</th>
+            <th>PRICE</th>
+            <th class="center">QUANTITY</th>
+            <th>TOTAL</th>
+            <th></th> </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>
+                <div class="cart-product">
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                    <div><strong>{{ item.product.name }}</strong></div>
+                </div>
+            </td>
+            <td>${{ item.product.price }}</td>
+            <td class="center">
+                <form method="post" action="{% url 'store:update_cart' item.id %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <div class="qty-control">
+                        <button type="button" class="qty-btn" onclick="this.nextElementSibling.stepDown(); this.form.submit();">-</button>
+                        <input class="qty-input" type="number" name="quantity" value="{{ item.quantity }}" min="0">
+                        <button type="button" class="qty-btn" onclick="this.previousElementSibling.stepUp(); this.form.submit();">+</button>
+                    </div>
+                </form>
+            </td>
+            <td>${{ item.subtotal }}</td>
+            <td style="text-align: right;">
+                <form method="post" action="{% url 'store:remove_from_cart' item.id %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" title="Remove Item" style="background: none; border: none; color: #a1a1aa; cursor: pointer; font-size: 16px; padding: 10px; transition: 0.2s;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#a1a1aa'">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" style="text-align: center; padding: 50px;">Your cart is currently empty.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+            
+            <div class="cart-actions-row">
+                <form method="post" action="{% url 'store:apply_coupon' %}" class="coupon-group" style="margin: 0;">
+                    {% csrf_token %}
+                    <input type="text" name="coupon_code" class="pill-input" placeholder="Coupon Code" required>
+                    <button type="submit" class="pill-btn">APPLY COUPON</button>
+                </form>
+                
+                <button type="button" class="pill-btn" onclick="window.location.reload();">UPDATE CART</button>
+            </div>
+        </div> <div class="cart-totals-box">
+            <h3>CART TOTALS</h3>
+            
+            <div class="summary-row">
+                <span>Subtotal:</span>
+                <span>${{ total }}</span>
+            </div>
+
+            {% if discount_amount > 0 %}
+            <div class="summary-row" style="color: #e87b7b; margin-top: 10px;">
+                <span>Discount:</span> 
+                <span>-${{ discount_amount }}</span>
+            </div>
+            {% endif %}
+            
+            <hr class="dashed-divider">
+
+            <div class="summary-row shipping">
+                <span style="min-width: 85px;">Shipping:</span>
+                
+                <div class="shipping-info">
+    <p class="shipping-desc">
+        {% if request.session.shipping_country %}
+            Shipping to: <strong>{{ request.session.shipping_country }}</strong>
+        {% else %}
+            Enter your destination to get a shipping estimate.
+        {% endif %}
+    </p>
+    
+    <h4 class="shipping-calc-title">CALCULATE SHIPPING</h4>
+    
+    <form method="post" action="{% url 'store:update_shipping' %}">
+        {% csrf_token %}
+        
+        <select name="country" class="shipping-input" required>
+            <option value="" disabled selected>Select a country...</option>
+            <option value="India" {% if request.session.shipping_country == 'India' %}selected{% endif %}>India</option>
+            <option value="USA" {% if request.session.shipping_country == 'USA' %}selected{% endif %}>United States</option>
+            <option value="UK" {% if request.session.shipping_country == 'UK' %}selected{% endif %}>United Kingdom</option>
+            <option value="Australia" {% if request.session.shipping_country == 'Australia' %}selected{% endif %}>Australia</option>
+            <option value="Other" {% if request.session.shipping_country == 'Other' %}selected{% endif %}>Other Country</option>
+        </select>
+        
+        <input type="text" name="state" class="shipping-input" placeholder="State / country">
+        <input type="text" name="zipcode" class="shipping-input" placeholder="Postcode / Zip">
+        
+        <div style="text-align: center;">
+            <button type="submit" class="pill-btn">UPDATE TOTALS</button>
+        </div>
+    </form>
+</div>
+            </div>
+            
+            <hr class="dashed-divider">
+
+            <div class="summary-row total">
+                <span>Total:</span>
+                <span>${{ final_total|default:total }}</span> 
+            </div>
+            
+            <a href="{% url 'store:checkout' %}" class="btn-checkout">PROCEED TO CHECKOUT</a>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

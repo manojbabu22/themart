@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .auth-container {
+        max-width: 400px;
+        margin: 100px auto 150px;
+        padding: 0 20px;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    .auth-header {
+        font-family: 'Georgia', serif;
+        font-size: 42px;
+        color: #111;
+        margin: 0 0 10px 0;
+        font-weight: 400;
+        text-align: center;
+        letter-spacing: -1px;
+    }
+
+    .auth-subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 40px;
+        font-size: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #111;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Automatically styles Django's rendered inputs */
+    .form-group input {
+        width: 100%;
+        padding: 16px;
+        border: 1px solid #e5e7eb;
+        /* Sharp corners for the editorial look */
+        border-radius: 0; 
+        font-size: 15px;
+        color: #333;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+        outline: none;
+        background: #fafafa;
+    }
+
+    .form-group input:focus {
+        border-color: #111;
+        background: #fff;
+    }
+
+    .btn-auth {
+        background: #ef8a94; /* Signature Salmon Pink */
+        color: #fff;
+        border: none;
+        padding: 18px;
+        width: 100%;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+        margin-top: 10px;
+    }
+
+    .btn-auth:hover {
+        background: #e07b85;
+    }
+
+    .auth-footer {
+        margin-top: 30px;
+        text-align: center;
+        font-size: 14px;
+        color: #666;
+        line-height: 1.8;
+    }
+
+    .auth-footer a {
+        color: #111;
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s;
+    }
+
+    .auth-footer a:hover {
+        border-color: #111;
+    }
+</style>
+
+<div class="auth-container">
+    
+    <h1 class="auth-header">Welcome Back</h1>
+    <p class="auth-subtitle">Please enter your details to sign in.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+            <div style="background: #fef2f2; color: #b91c1c; padding: 15px; margin-bottom: 20px; font-size: 13px; border: 1px solid #fca5a5; text-align: center;">
+                Invalid username or password. Please try again.
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label>Username</label>
+            {{ form.username }}
+        </div>
+        
+        <div class="form-group">
+            <label>Password</label>
+            {{ form.password }}
+        </div>
+        
+        <button class="btn-auth" type="submit">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+        Don't have an account? <br>
+        <a href="{% url 'store:register' %}">Create an account</a>
+    </div>
+
+</div>
+{% endblock %}

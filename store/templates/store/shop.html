@@ -1,0 +1,478 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shop | The Mart{% endblock %}
+
+{% block content %}
+<style>
+:root { --primary-pink: #FF708A; }
+.shop-container { max-width: 1440px; margin: 0 auto; padding: 0 40px 60px; }
+.shop-filter-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 24px 0; border-bottom: 1px solid #eee; margin-bottom: 35px; flex-wrap: wrap; }
+.shop-left { display: flex; flex-direction: column; gap: 14px; flex: 1; min-width: 280px; }
+.shop-title { font-size: 24px; font-weight: 800; margin: 0; }
+.shop-nav { display: flex; flex-wrap: wrap; gap: 18px; }
+.shop-nav a { text-decoration: none; color: #666; font-size: 12px; font-weight: 700; letter-spacing: 1px; padding-bottom: 4px; border-bottom: 2px solid transparent; }
+.shop-nav a.active, .shop-nav a:hover { color: #000; border-bottom-color: var(--primary-pink); }
+
+.filter-form { width: 100%; display: grid; grid-template-columns: 1.4fr 1fr 1fr 0.8fr 0.8fr 1fr auto auto; gap: 14px; align-items: center; }
+.filter-form input, .filter-form select { width: 100%; padding: 12px 14px; border: 1px solid #ddd; border-radius: 8px; outline: none; font-size: 13px; font-family: inherit; background: #fff; }
+.filter-form input:focus, .filter-form select:focus { border-color: var(--primary-pink); }
+
+.btn-filter, .btn-reset { height: 44px; padding: 0 18px; border-radius: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.btn-filter { background: #111; color: #fff; border: none; }
+.btn-reset { background: #f5f5f5; color: #111; border: 1px solid #e5e5e5; }
+
+.products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 24px; margin-bottom: 40px; }
+.pagination-wrap { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pagination-wrap a, .pagination-wrap span { min-width: 40px; height: 40px; border: 1px solid #eee; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: #222; font-weight: 600; padding: 0 12px; }
+.pagination-wrap .current { background: #111; color: #fff; border-color: #111; }
+
+/* product-card preview styles (ensure these match your main CSS) */
+/* .product-card { position: relative; text-align: left; }
+.product-thumb { position: relative; overflow: hidden; background: #f8f8f8; margin-bottom: 12px; }
+.product-thumb img { width: 100%; height: 350px; object-fit: cover; display: block; transition: transform 0.35s ease; }
+.product-card:hover .product-thumb img { transform: scale(1.03); }
+.product-badge { position: absolute; top: 12px; left: 12px; background: #fff; color: #000; font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 4px; z-index: 2; }
+.action-icons { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; opacity: 0; transform: translateX(8px); transition: 0.25s ease; z-index: 2; }
+.product-card:hover .action-icons { opacity: 1; transform: translateX(0); }
+.action-icons button { width: 36px; height: 36px; border: none; border-radius: 50%; background: #fff; color: #222; box-shadow: 0 4px 12px rgba(0,0,0,0.08); cursor: pointer; }
+.action-icons button:hover { background: #111; color: #fff; }
+.cart-form { position: absolute; left: 12px; right: 12px; bottom: 12px; opacity: 0; transform: translateY(10px); transition: 0.25s ease; z-index: 2; }
+.product-card:hover .cart-form { opacity: 1; transform: translateY(0); }
+.btn-add-cart { width: 100%; background: #111; color: #fff; border: none; padding: 12px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; font-weight: 700; }
+.btn-add-cart:hover { background: var(--primary-pink); }
+.product-info { display: flex; flex-direction: column; }
+.category-name { text-transform: uppercase; font-size: 11px; color: #777; margin-bottom: 5px; letter-spacing: 0.8px; }
+.product-info h4 { font-size: 14px; font-weight: 500; margin: 4px 0 8px; line-height: 1.5; }
+.price { font-size: 15px; font-weight: 700; }
+.old-price { color: #aaa; text-decoration: line-through; margin-left: 6px; font-weight: 400; } */
+
+.product-card {
+    position: relative;
+    text-align: left;
+}
+
+.product-thumb {
+    position: relative;
+    overflow: hidden;
+    background: #f8f8f8;
+    margin-bottom: 12px;
+}
+
+.product-card img {
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.product-card:hover img {
+    transform: scale(1.03);
+}
+
+.product-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #fff;
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 4px;
+    z-index: 2;
+}
+
+.action-icons {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0;
+    transform: translateX(8px);
+    transition: all 0.25s ease;
+    z-index: 2;
+}
+
+.product-card:hover .action-icons {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.action-icons button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #ddd;
+    background: #fff;
+    cursor: pointer;
+    border-radius: 50%;
+    color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.action-icons button:hover {
+    background: #333;
+    color: #fff;
+}
+
+.cart-form {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s ease;
+    z-index: 2;
+}
+
+.product-card:hover .cart-form {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.btn-add-cart {
+    width: 100%;
+    background: #fff;
+    color: #333;
+    border: 1px solid #333;
+    padding: 10px 14px;
+    font-size: 11px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.btn-add-cart:hover {
+    background: #333;
+    color: #fff;
+}
+
+.product-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.category-name {
+    text-transform: uppercase;
+    font-size: 12px;
+    color: #777;
+}
+
+.product-info h4 {
+    font-size: 14px;
+    font-weight: 400;
+    margin: 5px 0;
+    line-height: 1.5;
+}
+
+.price {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.old-price {
+    color: #aaa;
+    text-decoration: line-through;
+    margin-left: 5px;
+}
+ .section-wrap { max-width: 1440px; margin: 0 5%; padding: 60px 40px; margin-bottom: 20px;}
+    .sec-title-wrap { margin-bottom: 30px; }
+    .sec-title { font-size: 28px; font-weight: 700; color: var(--eerie-black); margin-bottom: 8px; }
+ .insta-grid { display: flex; align-items: center; justify-content: center; margin-top: 30px; }
+    .insta-img { flex: 1; aspect-ratio: 3/4; overflow: hidden; }
+    .insta-img.tall { aspect-ratio: 2/3; transform: scale(1.05); z-index: 2; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    .insta-img img { width: 100%; height: 100%; object-fit: cover; }
+
+
+    .btn-filter-toggle {
+        background: #fff;
+        border: 1px solid #d1d5db;
+        padding: 12px 24px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        color: #374151;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        margin-bottom: 15px;
+    }
+    
+    .btn-filter-toggle:hover {
+        background: #f9fafb;
+        border-color: #9ca3af;
+    }
+
+    /* The Dropdown Panel (Hidden by default) */
+    .filter-dropdown-container {
+        display: none; /* Hides it initially */
+        background: #fdfdfd;
+        border: 1px solid #e5e7eb;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* When active, show the panel */
+    .filter-dropdown-container.active {
+        display: block;
+        animation: slideDown 0.3s ease-out forwards;
+    }
+
+    /* Aligning the form inputs cleanly */
+    .filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .filter-form input, .filter-form select {
+        padding: 12px 15px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        color: #4b5563;
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .btn-filter, .btn-reset {
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        text-align: center;
+        font-size: 14px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-filter {
+        background: #333;
+        color: white;
+        flex: 2;
+    }
+
+    .btn-reset {
+        background: #f3f4f6;
+        color: #4b5563;
+        border: 1px solid #e5e7eb;
+        flex: 1;
+    }
+
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+
+@media (max-width: 1200px) {
+.products-grid { grid-template-columns: repeat(3, 1fr); }
+.filter-form { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (max-width: 768px) {
+.shop-container { padding: 0 16px 50px; }
+.products-grid { grid-template-columns: repeat(2, 1fr); gap: 28px 16px; }
+.filter-form { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) { .products-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="shop-container">
+<div class="shop-filter-bar">
+<div class="shop-left">
+<h1 class="shop-title">Shop</h1>
+<div class="shop-nav">
+<a href="{% url 'store:shop' %}" class="{% if not selected_gender and not selected_category and not search_query and not min_price and not max_price and not sort %}active{% endif %}">ALL PRODUCTS</a>
+{% for val, label in gender_choices %}
+{% if val %}
+<a href="{% url 'store:shop' %}?gender={{ val }}" class="{% if selected_gender == val %}active{% endif %}">{{ label|upper }}</a>
+{% endif %}
+{% endfor %}
+</div>
+</div>
+
+<button type="button" id="filterToggleBtn" class="btn-filter-toggle">
+    <i class="fas fa-filter"></i> Show Filters
+</button>
+
+<div class="filter-dropdown-container" id="filterContainer">
+    <form method="get" class="filter-form" aria-label="Product filters">
+        <input type="text" name="q" placeholder="Search products..." value="{{ search_query|default:'' }}">
+
+        <select name="category" aria-label="Category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="gender" aria-label="Gender">
+            <option value="">All Genders</option>
+            {% for val, label in gender_choices %}
+                {% if val %}
+                    <option value="{{ val }}" {% if selected_gender == val %}selected{% endif %}>{{ label }}</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+
+        <input type="number" name="min_price" placeholder="Min $" value="{{ min_price|default:'' }}" min="0" aria-label="Minimum price">
+        <input type="number" name="max_price" placeholder="Max $" value="{{ max_price|default:'' }}" min="0" aria-label="Maximum price">
+
+        <select name="sort" aria-label="Sort by">
+            <option value="">Sort By</option>
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top Rated</option>
+            <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name: A-Z</option>
+            <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Name: Z-A</option>
+        </select>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn-filter">Apply</button>
+            <a href="{% url 'store:shop' %}" class="btn-reset" role="button">Reset</a>
+        </div>
+    </form>
+</div>
+</div>
+
+<div class="products-grid">
+    {% for product in products %}
+        <div class="product-card">
+            <div class="product-thumb">
+                <a href="{% url 'store:product_detail' product.slug %}" class="quick-view-trigger">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <img src="{% static 'store/image/no-image.png' %}" alt="{{ product.name }}">
+                    {% endif %}
+                </a>
+
+                {% if product.discount_percent > 0 %}
+                    <span class="product-badge">-{{ product.discount_percent }}%</span>
+                {% elif product.is_new_arrival %}
+                    <span class="product-badge">NEW</span>
+                {% endif %}
+
+                <div class="action-icons">
+                    <button type="button" class="wishlist-btn" 
+        onclick="toggleWishlist(event, {{ product.pk }})" 
+        data-product-id="{{ product.pk }}"
+        aria-label="Add to wishlist">
+    <i class="far fa-heart" id="wishlist-icon-{{ product.pk }}"></i>
+</button>
+                    <button type="button" onclick="quickView({{ product.pk }})" aria-label="Quick view">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+
+                <form action="{% url 'store:add_to_cart' product.pk %}" method="post" class="cart-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-add-cart">Add to Cart</button>
+                </form>
+            </div>
+
+            <div class="product-info">
+                <span class="category-name">{{ product.category.name|default:"Uncategorized" }}</span>
+                <h4>{{ product.name }}</h4>
+
+                <div class="price">
+                    ${{ product.price }}
+                    {% if product.original_price %}
+                        <span class="old-price">${{ product.original_price }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p style="grid-column: 1 / -1; text-align:center; padding: 50px;">No products found.</p>
+    {% endfor %}
+</div>
+
+{% if page_obj.paginator.num_pages > 1%}
+<div class="pagination-wrap" role="navigation" aria-label="Pagination">
+{% if page_obj.has_previous %}
+<a href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&gender={{ selected_gender|urlencode }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort|urlencode }}">Prev</a>
+{% endif %}
+
+<span class="current">{{ page_obj.number }}</span>
+
+{% if page_obj.has_next %}
+<a href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&gender={{ selected_gender|urlencode }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort|urlencode }}">Next</a>
+{% endif %}
+</div>
+{% endif %}
+</div>
+
+<section class="section-wrap" style="text-align: center; overflow: hidden;">
+    <h2 class="sec-title">Follow Us On Instagram</h2>
+    <div class="insta-grid">
+        <div class="insta-img"><img src="{% static 'store/image/image-2.png' %}" alt="Insta"></div>
+        <div class="insta-img tall"><img src="{% static 'store/image/image-3.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image-1.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image-4.png' %}" alt="Insta"></div>
+        <div class="insta-img tall"><img src="{% static 'store/image/image-5.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image.png' %}" alt="Insta"></div>
+    </div>
+</section>
+
+<script>
+    document.getElementById('filterToggleBtn').addEventListener('click', function() {
+        const container = document.getElementById('filterContainer');
+        
+        // Toggle the 'active' class on the container
+        container.classList.toggle('active');
+        
+        // Change the button text/icon depending on if it is open or closed
+        if (container.classList.contains('active')) {
+            this.innerHTML = '<i class="fas fa-times"></i> Hide Filters';
+        } else {
+            this.innerHTML = '<i class="fas fa-filter"></i> Show Filters';
+        }
+    });
+
+    function toggleWishlist(e, productId) {
+    e.preventDefault();
+    const icon = document.getElementById(`wishlist-icon-${productId}`);
+
+    fetch(`/add-to-wishlist/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}', // Make sure this is in your base.html or a script tag
+            'Content-Type': 'application/json'
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Toggle between empty heart and solid heart
+            icon.classList.toggle('far');
+            icon.classList.toggle('fas');
+            icon.style.color = '#ef5a5a'; // Turn red
+        }
+    })
+    .catch(err => console.error('Error:', err));
+}
+</script>
+
+{% endblock %}

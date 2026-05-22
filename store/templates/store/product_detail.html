@@ -1,0 +1,382 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | The Mart{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <a href="{% url 'store:home' %}">Home</a>
+    <i class="fas fa-chevron-right"></i>
+    <a href="{% url 'store:shop' %}">Shop</a>
+    <i class="fas fa-chevron-right"></i>
+    <span>{{ product.name }}</span>
+</div>
+
+<div id="product-detail-extract">
+    
+    <style>
+        .product-detail-wrap {
+        max-width: 1250px; /* Increased from 1100px */
+        margin: 0 auto;
+        padding: 20px;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+        .product-detail-grid {
+            display: grid;
+            grid-template-columns: 80px 420px 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* Thumbnails */
+        .thumbnail-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .thumb-btn {
+            border: 2px solid transparent;
+            background: #fff;
+            padding: 0;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .thumb-btn.active {
+            border-color: #a3a3a3;
+        }
+
+        .thumb-btn img {
+            width: 100%;
+            aspect-ratio: 3/4;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Main Image & Carousel */
+        .main-image-box {
+            position: relative;
+            background: #f7f7f7;
+            overflow: hidden;
+        }
+
+        .main-image-box img {
+            width: 100%;
+            aspect-ratio: 3/4;
+            object-fit: cover;
+            display: block;
+            cursor: zoom-in;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            border: none;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .carousel-btn:hover { background: rgba(0, 0, 0, 0.6); }
+        .carousel-btn.left { left: 0; }
+        .carousel-btn.right { right: 0; }
+
+        .zoom-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            color: #333;
+        }
+
+        /* Product Info Typography */
+        .product-info-box {
+            padding-top: 10px;
+        }
+
+        .product-info-box h1 {
+            font-size: 28px;
+            font-weight: 400;
+            color: #222;
+            margin: 0 0 15px 0;
+        }
+
+        .price-row {
+            margin-bottom: 25px;
+        }
+
+        .price {
+            font-size: 18px;
+            font-weight: 500;
+            color: #444;
+        }
+
+        .product-desc {
+            color: #777;
+            line-height: 1.6;
+            font-size: 14px;
+            margin-bottom: 35px;
+        }
+
+        /* Form Options (Side by Side) */
+        .option-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .option-row label {
+            width: 80px; /* Aligns the labels neatly */
+            font-size: 14px;
+            font-weight: 500;
+            color: #444;
+        }
+
+        .option-row select {
+            flex: 1;
+            max-width: 300px;
+            padding: 12px 15px;
+            border: 1px solid #e5e7eb;
+            outline: none;
+            background: #fff;
+            font-size: 13px;
+            color: #555;
+            appearance: none; /* Removes default dropdown arrow */
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 12px;
+        }
+
+        /* 1. Stack the quantity box and button vertically */
+        .cart-row {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start; /* Aligns them nicely to the left */
+            gap: 20px; /* Space between qty and button */
+            margin-top: 25px;
+        }
+
+        /* 2. The Quantity Box Styling */
+        .qty-box {
+            display: flex;
+            align-items: center;
+            border: 1px solid #e5e7eb; /* Light gray border around the outside */
+            border-radius: 3px; /* Very slight rounded corners like the image */
+            height: 50px;
+            background: #fff;
+        }
+
+        /* 3. The Plus & Minus Buttons */
+        .qty-btn {
+            width: 50px;
+            height: 100%;
+            border: none;
+            background: transparent;
+            font-size: 20px;
+            color: #555;
+            cursor: pointer;
+            
+            /* THIS centers the + and - perfectly */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* 4. The Number Input */
+        .qty-input {
+            width: 60px;
+            height: 100%;
+            border: none;
+            
+            /* THESE create the inner dividing lines */
+            border-left: 1px solid #e5e7eb; 
+            border-right: 1px solid #e5e7eb; 
+            
+            /* THIS centers the number perfectly */
+            text-align: center;
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            padding: 0;
+            margin: 0;
+            outline: none;
+            -moz-appearance: textfield;
+        }
+
+        .qty-input::-webkit-outer-spin-button,
+        .qty-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* 5. The Purple Add to Cart Button */
+        .btn-add-cart {
+            background: #7983ea; /* Exact purple from your image */
+            color: #fff;
+            border: none;
+            height: 50px;
+            width: 260px; /* Forces it to be wide like the image */
+            border-radius: 25px; /* Pill shape */
+            font-weight: 500;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            
+            /* Centers the text inside the button */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-add-cart:hover { 
+            background: #656fd1; 
+        }
+
+        /* Social Row */
+        .social-actions {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        .social-actions i {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .social-actions i:hover { color: #111; }
+
+        @media (max-width: 992px) {
+            .product-detail-grid { grid-template-columns: 1fr; }
+            .thumbnail-list { flex-direction: row; }
+            .thumb-btn img { width: 80px; }
+        }
+    </style>
+
+    <div class="product-detail-wrap">
+        <div class="product-detail-grid">
+            
+            <div class="thumbnail-list">
+                {% if product.image %}
+                    <button type="button" class="thumb-btn active" onclick="changeMainImage(this, '{{ product.image.url }}')">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    </button>
+                {% else %}
+                    <button type="button" class="thumb-btn active" onclick="changeMainImage(this, '{% static 'store/image/no-image.png' %}')">
+                        <img src="{% static 'store/image/no-image.png' %}" alt="{{ product.name }}">
+                    </button>
+                {% endif %}
+
+                {% for img in gallery_images %}
+                    <button type="button" class="thumb-btn" onclick="changeMainImage(this, '{{ img.image.url }}')">
+                        <img src="{{ img.image.url }}" alt="{{ product.name }}">
+                    </button>
+                {% endfor %}
+            </div>
+
+            <div class="main-image-box">
+                <button type="button" class="carousel-btn left"><i class="fas fa-chevron-left"></i></button>
+                
+                {% if product.image %}
+                    <img id="mainProductImage" src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <img id="mainProductImage" src="{% static 'store/image/no-image.png' %}" alt="{{ product.name }}">
+                {% endif %}
+
+                <button type="button" class="carousel-btn right"><i class="fas fa-chevron-right"></i></button>
+
+                <button type="button" class="zoom-icon" id="openZoomBtn" aria-label="Zoom image">
+                    <i class="fas fa-expand-arrows-alt"></i>
+                </button>
+            </div>
+
+            <div class="product-info-box">
+                <h1>{{ product.name }}</h1>
+
+                <div class="price-row">
+                    <span class="price">${{ product.price }}</span>
+                </div>
+
+                <p class="product-desc">
+                    {{ product.description|default:"Nulla eget sem vitae eros pharetra viverra. Nam vitae luctus ligula. Mauris consequat ornare feugiat." }}
+                </p>
+
+                <form method="post" action="{% url 'store:add_to_cart' product.pk %}">
+                    {% csrf_token %}
+
+                    {% if product.category and product.category.slug in 'jacket casual t-shirt' %}
+                        <div class="option-row">
+                            <label for="size_id">Size</label>
+                            <select name="size_id" id="size_id">
+                                <option value="">Choose an option</option>
+                                {% for size in product.sizes.all %}
+                                    <option value="{{ size.id }}">{{ size.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="option-row">
+                            <label for="color_id">Color</label>
+                            <select name="color_id" id="color_id">
+                                <option value="">Choose an option</option>
+                                {% for color in product.colors.all %}
+                                    <option value="{{ color.id }}">{{ color.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+
+                    <div class="cart-row">
+                        <div class="qty-box">
+                            <button type="button" class="qty-btn" onclick="changeQty(-1, event)" aria-label="Decrease quantity">-</button>
+                            <input type="number" name="quantity" id="quantityInput" value="1" min="1" class="qty-input">
+                            <button type="button" class="qty-btn" onclick="changeQty(1, event)" aria-label="Increase quantity">+</button>
+                        </div>
+
+                        <button type="submit" class="btn-add-cart">ADD TO CART</button>
+                    </div>
+                </form>
+
+                <div class="social-actions">
+                    <i class="fas fa-heart"></i>
+                    <i class="fab fa-facebook-f"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-google-plus-g"></i>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="zoom-modal" id="zoomModal">
+        <div class="zoom-modal-content">
+            <button type="button" class="zoom-close" id="closeZoomBtn" aria-label="Close zoom">&times;</button>
+            <img id="zoomedImage" src="" alt="Zoomed product image">
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

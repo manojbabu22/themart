@@ -1,0 +1,1205 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home | The Mart{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .section-wrap { max-width: 1440px; margin: 0 5%; padding: 60px 40px; margin-bottom: 20px;}
+    .sec-title-wrap { margin-bottom: 30px; }
+    .sec-title { font-size: 28px; font-weight: 700; color: var(--eerie-black); margin-bottom: 8px; }
+    .sec-desc { color: #777; max-width: 600px; font-size: 14px; line-height: 1.6; }
+    .btn-pink { background: var(--primary-pink); color: #fff; padding: 10px 24px; border-radius: 4px; font-weight: 700; text-transform: uppercase; font-size: 13px; display: inline-block; transition: 0.3s; border: none; cursor: pointer; }
+    .btn-pink:hover { background: #e65c75; transform: translateY(-2px); }
+
+    /* 1. Hero Banner */
+/* 1. Hero Banner Carousel */
+    .hero-banner-slider { 
+        position: relative; 
+        min-height: 500px; 
+        background: #FDF0EA; 
+        overflow: hidden; 
+        width: 80%;
+        margin: 20px auto;
+        border-radius: 8px;
+    }
+    
+    .slide {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.8s ease-in-out; /* Smooth fade effect */
+        display: flex;
+        align-items: center;
+        padding: 120px 40px 140px 40px;
+        z-index: 1;
+    }
+    
+    .slide.active {
+        opacity: 1;
+        visibility: visible;
+        z-index: 2;
+    }
+
+    .hero-bg-img {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        object-fit: cover; object-position: center right;
+        z-index: 1; 
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 1440px; margin: auto; width: 100%; }
+    .hero-text { max-width: 500px; }
+    .hero-text .tag { color: var(--primary-pink); font-weight: 600; font-size: 18px; margin-bottom: 15px; display: block; }
+    .hero-text h1 { font-size: 56px; font-weight: 800; line-height: 1.1; margin-bottom: 15px; color: var(--eerie-black); text-transform: uppercase; }
+    .hero-text .price { font-size: 20px; color: #555; margin-bottom: 30px; display: block; font-weight: 500; }
+
+    /* Slider Navigation Dots */
+    .slider-nav {
+        position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+        z-index: 10; display: flex; gap: 8px;
+    }
+    .dot {
+        width: 10px; height: 10px; background: rgba(0,0,0,0.2);
+        border-radius: 50%; cursor: pointer; transition: 0.3s;
+    }
+    .dot.active { background: var(--primary-pink); width: 25px; border-radius: 5px; }
+
+    .category-slider-container { width: 80%; margin: 30px auto 40px; padding: 0 40px; position: relative; z-index: 10; }
+    .category-track { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 20px; scrollbar-width: none; }
+    .category-track::-webkit-scrollbar { display: none; }
+    .category-box { min-width: 240px; background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 15px; border: 1px solid #f0f0f0; transition: 0.3s; }
+    .category-box:hover { border-color: var(--primary-pink); transform: translateY(-3px); }
+    .cat-icon-wrapper img { width: 40px; height: 40px; object-fit: contain; }
+    .cat-info h4 { font-size: 14px; margin-bottom: 4px; color: var(--eerie-black); font-weight: 700; text-transform: uppercase; }
+    .cat-info a { font-size: 12px; color: var(--primary-pink); }
+    .cat-count { margin-left: auto; color: #999; font-size: 12px; }
+
+    .deals-month-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 50px; align-items: center; }
+    .timer-wrap { display: flex; gap: 15px; margin: 25px 0; }
+    .timer-box { background: #fff; border-radius: 8px; width: 70px; height: 75px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #eee; }
+    .timer-num { font-size: 24px; font-weight: 700; color: var(--eerie-black); font-family: monospace; }
+    .timer-label { font-size: 13px; color: #555; }
+    .deals-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .deals-images img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 4px; }
+
+    /* --- 4. Promo Banners --- */
+    .promo-grid { 
+        display: grid; 
+        grid-template-columns: repeat(3, 1fr); 
+        gap: 20px; 
+        margin: 20px 0; 
+    }
+    
+    .promo-card { 
+        display: flex; 
+        border: 1px solid #eee; 
+        border-radius: 8px; 
+        overflow: hidden; 
+        background: #fff; 
+        height: 200px;
+        transition: background-color 0.4s ease, border-color 0.4s ease; /* Smooth BG transition */
+    }
+    
+    .promo-content { 
+        flex: 1; 
+        padding: 30px; 
+        display: flex; 
+        flex-direction: column; 
+        justify-content: center; 
+    }
+    
+    .promo-content h3 { font-size: 24px; font-weight: 800; color: var(--eerie-black); margin-bottom: 5px; }
+    .promo-content p { color: #777; font-size: 13px; margin-bottom: 0; }
+    .promo-card img { width: 50%; object-fit: cover; }
+
+    /* The Hidden "Shop Now" Button */
+    .shop-now-btn {
+        margin-top: 15px;
+        display: inline-block;
+        padding: 8px 20px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        border-radius: 4px;
+        color: #fff;
+        width: fit-content;
+        
+        /* Animation properties */
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(15px);
+        transition: all 0.4s ease;
+    }
+
+    /* --- Hover Effects per Category --- */
+    
+    /* Women (Light Blue/Gray) */
+    .promo-card.c-women:hover { background-color: #E8EBF5; border-color: #E8EBF5; }
+    .promo-card.c-women:hover .shop-now-btn { 
+        opacity: 1; visibility: visible; transform: translateY(0); background-color: #8E98D4; 
+    }
+
+    /* Men (Light Purple) */
+    .promo-card.c-men:hover { background-color: #EAE6FA; border-color: #EAE6FA; }
+    .promo-card.c-men:hover .shop-now-btn { 
+        opacity: 1; visibility: visible; transform: translateY(0); background-color: #A391CA; 
+    }
+
+    /* Children (Light Pink) */
+    .promo-card.c-kids:hover { background-color: #F5EAE8; border-color: #F5EAE8; }
+    .promo-card.c-kids:hover .shop-now-btn { 
+        opacity: 1; visibility: visible; transform: translateY(0); background-color: #DDA0A7; 
+    }
+
+    .large-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+    .lg-card { border: 1px solid #eee; border-radius: 8px; overflow: hidden; background: #fff; padding: 15px; transition: 0.3s; }
+    .lg-card:hover { box-shadow: var(--shadow); }
+    .lg-card-img { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 4/3; margin-bottom: 20px; background: #f8f8f8; }
+    .lg-card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .lg-card-info h4 { font-size: 18px; font-weight: 600; margin-bottom: 5px; color: var(--eerie-black); }
+    .lg-card-info .brand { font-size: 12px; color: #999; margin-bottom: 10px; display: block; }
+    .lg-card-info .rating { color: #F5A623; font-size: 12px; margin-bottom: 15px; }
+    .lg-card-info .rating span { color: #777; margin-left: 5px; }
+    .lg-card-info .bottom { display: flex; justify-content: space-between; align-items: center; }
+    .lg-card-info .price { font-size: 20px; font-weight: 700; color: var(--eerie-black); }
+    .lg-card-info .status { font-size: 11px; color: var(--primary-pink); font-weight: 600; }
+    /* --- Hover Overlay Button --- */
+    .add-cart-overlay { 
+        position: absolute; 
+        bottom: -50px; /* Starts below the viewable area */
+        left: 50%; 
+        transform: translateX(-50%); 
+        background: var(--primary-pink); 
+        color: #fff; 
+        border: none; 
+        padding: 10px 20px; 
+        border-radius: 4px; 
+        font-weight: 700; 
+        font-size: 12px;
+        cursor: pointer; 
+        transition: all 0.3s ease; 
+        opacity: 0; 
+        white-space: nowrap;
+        z-index: 10;
+        box-shadow: 0 4px 15px rgba(255, 112, 138, 0.4);
+    }
+
+    .add-cart-overlay:hover {
+        background: #e65c75;
+    }
+
+    /* Trigger the animation when hovering over the image wrapper */
+    .lg-card-img:hover .add-cart-overlay { 
+        bottom: 20px; /* Slides up into view */
+        opacity: 1; 
+
+    }
+
+    /* Grid structure for multiple Deals of the Day card blocks */
+    .dod-grid-container {
+        display: flex;
+        flex-direction: column;
+        gap: 40px; /* Space between multiple active deals */
+    }
+
+    /* Keeps your structural properties consistent */
+    .dod-card {
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 40px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: center;
+        background: #fff;
+    }
+
+    @media (max-width: 900px) {
+        .dod-card {
+            grid-template-columns: 1fr;
+            padding: 20px;
+            gap: 20px;
+        }
+    }
+
+    .three-col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 20px; }
+    .list-col-title { font-size: 18px; font-weight: 700; margin-bottom: 25px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+    .list-item { display: flex; gap: 15px; align-items: center; margin-bottom: 20px; padding: 10px; border: 1px solid #eee; border-radius: 8px; transition: 0.2s; }
+    .list-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .list-item img { width: 70px; height: 70px; object-fit: contain; background: #f9f9f9; border-radius: 4px; }
+    .list-item-info h5 { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: var(--eerie-black); }
+    .list-item-info p { font-size: 12px; color: #777; margin-bottom: 6px; }
+    .list-item-info .price { font-weight: 700; color: var(--primary-pink); font-size: 14px; }
+    .list-item-info .old-price { text-decoration: line-through; color: #bbb; font-size: 12px; margin-left: 5px; }
+
+    /* --- 7. Deals of the Day Section (Horizontal Slide) --- */
+    
+   .dod-grid-container {
+        display: flex;
+        flex-direction: row; /* Forces them to stay left-to-right */
+        flex-wrap: nowrap;   /* STRICTLY prevents them from dropping to the next line */
+        gap: 40px;
+        overflow-x: auto; 
+        overflow-y: hidden; 
+        scroll-snap-type: x mandatory; 
+        padding-bottom: 20px; 
+        scrollbar-width: none; 
+    }
+    
+    .dod-grid-container::-webkit-scrollbar { 
+        display: none; /* Hides scrollbar in Chrome/Safari */
+    }
+
+    /* The Card - Locks in the large layout */
+    .dod-card {
+        scroll-snap-align: center;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 40px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: center;
+        background: #fff;
+        
+        max-width: 900px; 
+        flex-shrink: 0; /* Prevents the card from squishing */
+    }
+
+    /* -- The rest stays exactly the same -- */
+    .dod-img { text-align: center; }
+    .dod-img img { max-width: 100%; height: 350px; object-fit: contain; }
+    
+    .dod-info h3 { font-size: 22px; font-weight: 700; margin: 10px 0; text-transform: uppercase; }
+    .dod-info p { color: #777; font-size: 14px; margin-bottom: 20px; line-height: 1.6; display: block; }
+    
+    .dod-price { font-size: 28px; font-weight: 800; color: var(--primary-pink); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .dod-price span { font-size: 18px; color: #aaa; text-decoration: line-through; font-weight: 500; }
+    
+    .stock-info { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-top: 25px; margin-bottom: 8px; }
+    .progress-bar { width: 100%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 25px; }
+    .progress-fill { height: 100%; background: var(--primary-pink); width: 40%; }
+
+    .dod-timer-wrap { display: flex; gap: 10px; margin-top: 15px; justify-content: flex-start; }
+    .dod-timer-box { background: #f5f5f5; border-radius: 6px; padding: 10px 15px; text-align: center; min-width: 60px; }
+    .dod-timer-box strong { display: block; font-size: 18px; color: var(--eerie-black); }
+    .dod-timer-box span { font-size: 10px; color: #777; }
+
+    /* Mobile adjustments so the horizontal scroll works nicely on phones */
+    @media (max-width: 1024px) {
+        .dod-card { 
+            min-width: 85vw; /* Takes up 85% of the screen width on mobile */
+            grid-template-columns: 1fr; 
+            padding: 20px; 
+        }
+    }
+
+     .product-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+
+    .p-card {
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 15px;
+        position: relative;
+        transition: 0.3s ease;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .p-card:hover {
+        box-shadow: var(--shadow);
+    }
+
+    .badge-wrap {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+        border-radius: 3px;
+        line-height: 1.2;
+    }
+
+    .b-green { background: #46C389; }
+    .b-black { background: #212121; }
+    .b-pink { background: var(--primary-pink); }
+
+    .p-img {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        margin-bottom: 15px;
+        overflow: hidden;
+        background: #fff;
+        border-radius: 6px;
+    }
+
+    .p-img img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 12px;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .p-img .main-img {
+        opacity: 1;
+        z-index: 1;
+    }
+
+    .p-img .hover-img {
+        opacity: 0;
+        z-index: 2;
+    }
+
+    .p-card:hover .p-img .main-img {
+        opacity: 0;
+        transform: scale(1.03);
+    }
+
+    .p-card:hover .p-img .hover-img {
+        opacity: 1;
+        transform: scale(1.03);
+    }
+
+    .hover-actions {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 6;
+        opacity: 0;
+        transform: translateX(12px);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .p-card:hover .hover-actions {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .action-btn {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: #fff;
+        border: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #555;
+        cursor: pointer;
+        transition: 0.2s ease;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+
+    .action-btn:hover {
+        background: var(--primary-pink);
+        color: #fff;
+        border-color: var(--primary-pink);
+    }
+
+    .p-cat {
+        font-size: 11px;
+        color: var(--primary-pink);
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .p-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--eerie-black);
+        margin-bottom: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .p-rating {
+        color: #F5A623;
+        font-size: 10px;
+        margin-bottom: 8px;
+    }
+
+    .p-price {
+        font-weight: 800;
+        font-size: 16px;
+        color: var(--eerie-black);
+    }
+
+    .p-old-price {
+        font-weight: 400;
+        font-size: 12px;
+        color: #aaa;
+        text-decoration: line-through;
+        margin-left: 5px;
+    }
+
+    @media (max-width: 1024px) {
+        .product-grid-4 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .product-grid-4 {
+            grid-template-columns: 1fr;
+        }
+
+        .section-wrap {
+            padding: 40px 16px;
+        }
+    }
+
+    .insta-grid { display: flex; align-items: center; justify-content: center; margin-top: 30px; }
+    .insta-img { flex: 1; aspect-ratio: 3/4; overflow: hidden; }
+    .insta-img.tall { aspect-ratio: 2/3; transform: scale(1.05); z-index: 2; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    .insta-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* 10. Testimonial, Promo, Services (TPS) Section */
+    .tps-grid { display: grid; grid-template-columns: 1fr 1.8fr 1fr; gap: 30px; }
+    .tps-title { font-size: 18px; font-weight: 500; color: var(--eerie-black); margin-bottom: 20px; }
+    
+    /* Testimonial & Services Card Base */
+/* 1. Make the columns handle their internal space perfectly */
+    .tps-grid > div {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 2. Update your existing card CSS (Replaced height: 100% with flex: 1) */
+    .tps-card { 
+        flex: 1; /* This is the magic fix */
+        border: 1px solid #eee; 
+        border-radius: 8px; 
+        padding: 30px 20px; 
+        background: #fff; 
+        text-align: center; 
+        display: flex; 
+        flex-direction: column; 
+        justify-content: center; 
+    }    
+    /* Testimonial Specifics */
+    .testi-avatar { width: 70px; height: 70px; border-radius: 50%; object-fit: contain; margin: 0 auto 15px; }
+    .testi-name { font-size: 16px; font-weight: 800; color: #333; text-transform: uppercase; margin-bottom: 2px; }
+    .testi-title { font-size: 12px; color: #555; font-weight: 600; margin-bottom: 15px; }
+    .testi-quote-icon { font-size: 32px; color: var(--primary-pink); margin-bottom: 15px; opacity: 0.7; }
+    .testi-text { font-size: 13px; color: #777; line-height: 1.6; }
+
+    /* Summer Promo Specifics */
+   .tps-promo { 
+        position: relative; 
+        border-radius: 8px; 
+        overflow: hidden; 
+        background: #f5f5f5; /* Fallback color while image loads */
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        padding: 40px; 
+        
+        
+    }
+
+    /* The new static image acting as a background */
+    .tps-bg-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1; /* Sends image to the back */
+    }
+
+    /* Services Specifics */
+    .tps-services { text-align: left; padding: 20px 25px; justify-content: space-between; }
+    .s-item { display: flex; align-items: center; gap: 15px; }
+    .s-item i { font-size: 24px; color: var(--primary-pink); opacity: 0.8; width: 30px; text-align: center; }
+    .s-info h5 { font-size: 13px; font-weight: 700; color: #333; margin-bottom: 2px; }
+    .s-info p { font-size: 11px; color: #888; }
+
+    /* 11. Bottom Blog Grid */
+    .blog-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 40px; }
+    .b-card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; margin-bottom: 15px; }
+    .b-cat { color: var(--primary-pink); font-size: 11px; text-transform: uppercase; font-weight: 600; margin-bottom: 5px; display: block; }
+    .b-title { font-size: 15px; font-weight: 700; color: #222; margin-bottom: 8px; line-height: 1.4; }
+    .b-meta { font-size: 12px; color: #777; }
+    .b-meta span { color: #555; font-weight: 600; }
+
+    /* --- Newsletter Modal --- */
+    .nl-modal-overlay {
+        position: fixed; 
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 9999;
+        display: flex; align-items: center; justify-content: center;
+        
+        /* Hidden by default, smooth fade in */
+        visibility: hidden;
+        opacity: 0; 
+        transition: visibility 0s, opacity 0.4s ease;
+    }
+    
+    .nl-modal-overlay.show { 
+        visibility: visible; 
+        opacity: 1; 
+    }
+
+    .nl-modal-content {
+        background: #fff;
+        width: 800px; 
+        max-width: 90%; 
+        height: 450px;
+        border-radius: 8px; 
+        position: relative;
+        display: flex; 
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        
+        /* Smooth pop-up animation */
+        transform: translateY(20px) scale(0.95); 
+        transition: transform 0.4s ease;
+    }
+    
+    .nl-modal-overlay.show .nl-modal-content { 
+        transform: translateY(0) scale(1); 
+    }
+
+    .nl-close-btn {
+        position: absolute; top: 15px; right: 15px;
+        background: #FF708A; /* Your pink color */
+        color: #fff;
+        border: none; width: 32px; height: 32px;
+        border-radius: 4px; font-size: 22px; line-height: 1;
+        cursor: pointer; z-index: 10;
+        transition: background 0.3s;
+    }
+    
+    .nl-close-btn:hover { background: #e65c75; }
+
+    .nl-left-img {
+        flex: 1; 
+        position: relative;
+    }
+    
+    .nl-left-img img { 
+        width: 100%; height: 100%; object-fit: cover; 
+    }
+
+    /* NOTE: To get the exact "paint splatter" edge from your screenshot, 
+       you will need a transparent PNG image shaped like a splatter to overlay here */
+    .nl-splatter-overlay {
+        position: absolute; top: 0; right: -2px;
+        width: 80px; height: 100%;
+        /* Uncomment and add your image path below if you have the splatter graphic */
+        /* background: url('/static/store/image/splatter-edge.png') right center no-repeat; */
+        background-size: cover;
+    }
+
+    .nl-right-form {
+        flex: 1.1; 
+        padding: 50px 40px; 
+        display: flex;
+        flex-direction: column; 
+        justify-content: center; 
+        text-align: center;
+    }
+    
+    .nl-right-form h2 { font-size: 26px; font-weight: 800; color: #222; margin-bottom: 12px; }
+    .nl-right-form p { font-size: 14px; color: #666; margin-bottom: 25px; line-height: 1.5; }
+    
+    .nl-right-form input {
+        width: 100%; padding: 14px 15px; border: 1px solid #ddd;
+        border-radius: 6px; margin-bottom: 20px; font-size: 13px;
+        outline: none; transition: border 0.3s;
+    }
+    
+    .nl-right-form input:focus { border-color: #222; }
+    
+    .nl-right-form button {
+        background: #222; color: #fff; border: none; width: fit-content;
+        margin: 0 auto;
+        padding: 14px 40px; font-weight: 700; border-radius: 4px;
+        cursor: pointer; transition: 0.3s; letter-spacing: 0.5px;
+    }
+    
+    .nl-right-form button:hover { background: #FF708A; }
+
+    /* Mobile adjustments */
+    @media (max-width: 768px) {
+        .nl-modal-content { flex-direction: column; height: auto; }
+        .nl-left-img { display: none; } /* Hides image on mobile so form fits */
+        .nl-right-form { padding: 40px 20px; }
+    }
+
+    /* Responsive for TPS */
+    @media (max-width: 1024px) {
+        .tps-grid { grid-template-columns: 1fr; }
+        .tps-promo { height: 350px; }
+        .blog-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+        .blog-grid-4 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 1024px) {
+        .deals-month-layout, .dod-card { grid-template-columns: 1fr; }
+        .promo-grid, .large-cards-grid, .three-col-grid { grid-template-columns: repeat(2, 1fr); }
+        .product-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+        .promo-grid, .large-cards-grid, .three-col-grid, .product-grid-4 { grid-template-columns: 1fr; }
+        .hero-banner { padding: 40px 20px 80px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero-banner-slider">
+    
+    <div class="slide active">
+        <img class="hero-bg-img" src="{% static 'store/image/Rectangle 6.jpg' %}" onerror="this.src='https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1920&q=80'" alt="Women's Fashion Sale">
+        <div class="hero-content">
+            <div class="hero-text">
+                <span class="tag">Trending Item</span>
+                <h1>Women's<br>Latest<br>Fashion Sale</h1>
+                <span class="price">starting at $ 20.00</span>
+                <a href="{% url 'store:shop' %}" class="btn-pink">Shop Now</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <img class="hero-bg-img" src="{% static 'store/image/Rectangle 6.jpg' %}" onerror="this.src='https://images.unsplash.com/photo-1516826957135-700ede19c6ce?w=1920&q=80'" alt="Men's Premium Collection">
+        <div class="hero-content">
+            <div class="hero-text">
+                <span class="tag">Trending Accessories</span>
+                <h1>Modern<br>Sunglasses</h1>
+                <span class="price">starting at $ 15.00</span>
+                <a href="{% url 'store:shop' %}?gender=men" class="btn-pink">Shop Now</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="slider-nav">
+        <span class="dot active" onclick="currentSlide(0)"></span>
+        <span class="dot" onclick="currentSlide(1)"></span>
+    </div>
+    
+</section>
+
+<div class="category-slider-container">
+    <div class="category-track">
+        {% for c in categories %}
+        <div class="category-box">
+            <div class="cat-icon-wrapper">
+                <img src="{% if c.image %}{{ c.image.url }}{% else %}https://via.placeholder.com/40{% endif %}" alt="{{ c.name }}">
+            </div>
+            <div class="cat-info">
+                <h4>{{ c.name }}</h4>
+                <a href="{% url 'store:shop' %}?category={{ c.slug }}">Show All</a>
+            </div>
+            <span class="cat-count">({{ c.products.count|default:"0" }})</span>
+        </div>
+        {% empty %}
+        <p>No categories added yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<section class="section-wrap">
+    <div class="deals-month-layout">
+        <div>
+            <h2 class="sec-title">Deals Of The Month</h2>
+            <p class="sec-desc">Deals of the Month means special offers, discounts, or promotions available for a limited time during that month.</p>
+            <a href="{% url 'store:shop' %}" class="btn-pink" style="margin-top: 15px;">Shop Now</a>
+
+            <h3 style="margin-top: 40px; font-size: 20px; color: #333;">Hurry, Before It's Too Late!</h3>
+            <div class="timer-wrap">
+                <div class="timer-box"><span class="timer-num">02</span><span class="timer-label">Days</span></div>
+                <div class="timer-box"><span class="timer-num">06</span><span class="timer-label">Hr</span></div>
+                <div class="timer-box"><span class="timer-num">05</span><span class="timer-label">Mins</span></div>
+                <div class="timer-box"><span class="timer-num">30</span><span class="timer-label">Sec</span></div>
+            </div>
+        </div>
+        <div class="deals-images">
+            {% for deal in deals_of_the_month|slice:":3" %}
+                <a href="{% url 'store:product_detail' deal.slug %}" title="{{ deal.name }}">
+                    <img src="{% if deal.image %}{{ deal.image.url }}{% else %}https://via.placeholder.com/300x400{% endif %}" alt="{{ deal.name }}">
+                </a>
+            {% empty %}
+                <p>No deals found. Add products and check "Is hot offer" in Admin.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-wrap" style="padding-top: 0;">
+    <div class="promo-grid">
+        
+        <div class="promo-card c-women">
+            <div class="promo-content">
+                <h3>Women</h3>
+                <p>Spring 2026</p>
+                <a href="{% url 'store:shop' %}?gender=women" class="shop-now-btn">Shop Now</a>
+            </div>
+            <img src="{% static 'store/image/women.png' %}" alt="Women">
+        </div>
+        
+        <div class="promo-card c-men">
+            <div class="promo-content">
+                <h3>Men</h3>
+                <p>Spring 2026</p>
+                <a href="{% url 'store:shop' %}?gender=men" class="shop-now-btn">Shop Now</a>
+            </div>
+            <img src="{% static 'store/image/men.jpg' %}" alt="Men">
+        </div>
+        
+        <div class="promo-card c-kids">
+            <div class="promo-content">
+                <h3>Children</h3>
+                <p>Spring 2026</p>
+                <a href="{% url 'store:shop' %}?gender=children" class="shop-now-btn">Shop Now</a>
+            </div>
+            <img src="{% static 'store/image/children.jpg' %}" alt="Children">
+        </div>
+        
+    </div>
+</section>
+
+<section class="section-wrap" style="padding-top: 20px;">
+    <div class="sec-title-wrap">
+        <h2 class="sec-title">New Arrivals</h2>
+        <p class="sec-desc">New Arrivals means recently added or newly available items.</p>
+    </div>
+
+   <div class="large-cards-grid">
+    {% for product in new_arrivals|slice:":3" %}
+    <div class="lg-card">
+        <div class="lg-card-img">
+            <img src="{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/400{% endif %}" alt="{{ product.name }}">
+            
+            <form action="{% url 'store:add_to_cart' product.pk %}" method="post" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="add-cart-overlay">ADD TO CART</button>
+            </form>
+        </div>
+        
+        <div class="lg-card-info">
+            <a href="{% url 'store:product_detail' product.slug %}">
+                <h4>{{ product.name|truncatechars:25 }}</h4>
+            </a>
+            <span class="brand">{{ product.category.name }}</span>
+            <div class="rating">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                <span>(4.1k) Customer Reviews</span>
+            </div>
+            <div class="bottom">
+                <span class="price">${{ product.price }}</span>
+                <span class="status">Almost Sold Out</span>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>No new arrivals added in Admin yet.</p>
+    {% endfor %}
+</div>
+
+    <div class="three-col-grid">
+        <div>
+            <h3 class="list-col-title">New Arrivals</h3>
+            {% for product in new_arrivals|slice:"3:6" %}
+            <div class="list-item">
+                <img src="{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/100{% endif %}" alt="{{ product.name }}">
+                <div class="list-item-info">
+                    <h5>{{ product.name|truncatechars:20 }}</h5>
+                    <p>{{ product.category.name }}</p>
+                    <span class="price">${{ product.price }}</span>
+                    {% if product.original_price %}<span class="old-price">${{ product.original_price }}</span>{% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p>Add more products to New Arrivals.</p>
+            {% endfor %}
+        </div>
+
+        <div>
+            <h3 class="list-col-title">Trendings</h3>
+            {% for product in trending|slice:":3" %}
+            <div class="list-item">
+                <img src="{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/100{% endif %}" alt="{{ product.name }}">
+                <div class="list-item-info">
+                    <h5>{{ product.name|truncatechars:20 }}</h5>
+                    <p>{{ product.category.name }}</p>
+                    <span class="price">${{ product.price }}</span>
+                    {% if product.original_price %}<span class="old-price">${{ product.original_price }}</span>{% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p>Add products to Trending.</p>
+            {% endfor %}
+        </div>
+
+        <div>
+            <h3 class="list-col-title">Top Rated</h3>
+            {% for product in top_rated|slice:":3" %}
+            <div class="list-item">
+                <img src="{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/100{% endif %}" alt="{{ product.name }}">
+                <div class="list-item-info">
+                    <h5>{{ product.name|truncatechars:20 }}</h5>
+                    <p>{{ product.category.name }}</p>
+                    <span class="price">${{ product.price }}</span>
+                    {% if product.original_price %}<span class="old-price">${{ product.original_price }}</span>{% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p>Add products to Top Rated.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-wrap" style="padding-top: 0;">
+    <h2 class="sec-title" style="border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 40px;">Deals Of The Day</h2>
+    
+    <div class="dod-grid-container">
+        {% for deal in deals_of_the_day %}
+        <div class="dod-card">
+            <div class="dod-img">
+                <a href="{% url 'store:product_detail' deal.slug %}">
+                    <img src="{% if deal.image %}{{ deal.image.url }}{% else %}https://via.placeholder.com/400{% endif %}" alt="{{ deal.name }}">
+                </a>
+            </div>
+            <div class="dod-info">
+                <div style="color: #F5A623; font-size: 14px; margin-bottom: 10px;">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                    <span style="color: #777; font-size: 12px; margin-left: 4px;">({{ deal.rating }})</span>
+                </div>
+                
+                <a href="{% url 'store:product_detail' deal.slug %}">
+                    <h3>{{ deal.name }}</h3>
+                </a>
+                <p>{{ deal.description|default:"Special limited time offer on this premium collection product available directly via online checkout."|truncatechars:120 }}</p>
+                
+                <div class="dod-price">
+                    ${{ deal.price }}
+                    {% if deal.original_price %}<span>${{ deal.original_price }}</span>{% endif %}
+                </div>
+
+                <form action="{% url 'store:add_to_cart' deal.pk %}" method="post" style="margin-bottom: 20px;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-pink">ADD TO CART</button>
+                </form>
+
+                <div class="stock-info">
+                    <span>ALREADY SOLD: 20</span>
+                    <span>AVAILABLE: {{ deal.stock }}</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 40%;"></div>
+                </div>
+
+                <p style="font-weight: 700; color: #333; margin-bottom: 5px; font-size: 12px;">HURRY UP! OFFER ENDS IN:</p>
+                <div class="dod-timer-wrap">
+                    <div class="dod-timer-box"><strong>26</strong><span>Days</span></div>
+                    <div class="dod-timer-box"><strong>12</strong><span>Hours</span></div>
+                    <div class="dod-timer-box"><strong>54</strong><span>Min</span></div>
+                    <div class="dod-timer-box"><strong>33</strong><span>Sec</span></div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p>Please select Deals of the Day items in the Admin panel.</p>
+        {% endfor %}
+    </div>
+</section>
+
+
+
+<section class="section-wrap" style="padding-top: 0;">
+    <h2 class="sec-title">New Products</h2>
+
+    <div class="product-grid-4">
+        {% for product in new_products %}
+        <div class="p-card">
+            <div class="badge-wrap">
+                {% if product.discount_percent %}
+                    <span class="badge b-green">{{ product.discount_percent }}%</span>
+                {% endif %}
+                {% if product.is_hot_offer %}
+                    <span class="badge b-black">SALE</span>
+                {% endif %}
+                {% if product.is_new_arrival %}
+                    <span class="badge b-pink">NEW</span>
+                {% endif %}
+            </div>
+
+            <div class="p-img">
+                <img
+                    class="main-img"
+                    src="{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/300{% endif %}"
+                    alt="{{ product.name }}"
+                >
+
+                {% if product.hover_image %}
+                    <img
+                        class="hover-img"
+                        src="{{ product.hover_image.url }}"
+                        alt="{{ product.name }} hover image"
+                    >
+                {% else %}
+                    <img
+                        class="hover-img"
+                        src="{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/300{% endif %}"
+                        alt="{{ product.name }}"
+                    >
+                {% endif %}
+
+                <div class="hover-actions">
+                    <button class="action-btn" title="Add to Wishlist">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="action-btn" title="Quick View">
+                        <i class="far fa-eye"></i>
+                    </button>
+                    <button class="action-btn" title="Compare">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="action-btn" title="Add to Cart">
+                        <i class="fas fa-shopping-bag"></i>
+                    </button>
+                </div>
+            </div>
+
+            <span class="p-cat">{{ product.category.name }}</span>
+            <h4 class="p-title">{{ product.name }}</h4>
+
+            <div class="p-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="far fa-star"></i>
+            </div>
+
+            <div>
+                <span class="p-price">${{ product.price }}</span>
+                {% if product.original_price %}
+                    <span class="p-old-price">${{ product.original_price }}</span>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p>No new products found. Add them in admin.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section-wrap" style="text-align: center; overflow: hidden;">
+    <h2 class="sec-title">Follow Us On Instagram</h2>
+    <div class="insta-grid">
+        <div class="insta-img"><img src="{% static 'store/image/image-2.png' %}" alt="Insta"></div>
+        <div class="insta-img tall"><img src="{% static 'store/image/image-3.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image-1.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image-4.png' %}" alt="Insta"></div>
+        <div class="insta-img tall"><img src="{% static 'store/image/image-5.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image.png' %}" alt="Insta"></div>
+    </div>
+</section>
+
+<section class="section-wrap">
+    <div class="tps-grid">
+        <div>
+            <h3 class="tps-title">Testimonial</h3>
+            <div class="tps-card">
+                <img src="{% static 'store/image/image-1.png' %}" alt="Alan Doe" class="testi-avatar">
+                <h4 class="testi-name">Alan Doe</h4>
+                <div class="testi-title">CEO & Founder Invision</div>
+                <i class="fas fa-quote-left testi-quote-icon"></i>
+                <p class="testi-text">Lorem ipsum dolor sit amet consectetur Lorem ipsum dolor dolor sit amet.</p>
+            </div>
+        </div>
+
+        <div class="tps-promo">
+            <img src="{% static 'store/image/sumer.png' %}" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=800&q=80'" alt="Summer Promo" class="tps-bg-img">
+        </div>
+
+        <div>
+            <h3 class="tps-title">Our Services</h3>
+            <div class="tps-card tps-services">
+                <div class="s-item">
+                    <i class="fas fa-ship"></i>
+                    <div class="s-info">
+                        <h5>Worldwide Delivery</h5>
+                        <p>For Order Over $100</p>
+                    </div>
+                </div>
+                <div class="s-item">
+                    <i class="fas fa-rocket"></i>
+                    <div class="s-info">
+                        <h5>Next Day Delivery</h5>
+                        <p>UK Orders Only</p>
+                    </div>
+                </div>
+                <div class="s-item">
+                    <i class="fas fa-headset"></i>
+                    <div class="s-info">
+                        <h5>Best Online Support</h5>
+                        <p>Hours: 8AM - 11PM</p>
+                    </div>
+                </div>
+                <div class="s-item">
+                    <i class="fas fa-undo"></i>
+                    <div class="s-info">
+                        <h5>Return Policy</h5>
+                        <p>Easy & Free Return</p>
+                    </div>
+                </div>
+                <div class="s-item">
+                    <i class="fas fa-percentage"></i>
+                    <div class="s-info">
+                        <h5>30% Money Back</h5>
+                        <p>For Order Over $100</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="blog-grid-4">
+        {% for post in blogs %}
+        <div class="b-card">
+            <a href="{% url 'store:blog_detail' post.slug %}">
+                <img src="{% if post.thumbnail %}{{ post.thumbnail.url }}{% else %}https://via.placeholder.com/400x250{% endif %}" alt="{{ post.title }}">
+            </a>
+            <span class="b-cat">Fashion</span> <a href="{% url 'store:blog_detail' post.slug %}">
+                <h4 class="b-title">{{ post.title|truncatechars:60 }}</h4>
+            </a>
+            <div class="b-meta">By <span>{{ post.author.get_full_name|default:"Admin" }}</span> / {{ post.published_at|date:"F d, Y" }}</div>
+        </div>
+        {% empty %}
+        <p>No blog posts found.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<div id="newsletterModal" class="nl-modal-overlay">
+    <div class="nl-modal-content">
+        <button class="nl-close-btn" onclick="closeNewsletter()">&times;</button>
+
+        <div class="nl-left-img">
+            <img src="{% static 'store/image/new.png' %}" onerror="this.src='https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80'" alt="Newsletter">
+            <div class="nl-splatter-overlay"></div>
+        </div>
+
+        <div class="nl-right-form">
+            <h2>Subscribe Newsletter</h2>
+            <p>Subscribe to <strong>TheMart</strong> to get the latest products and discount updates.</p>
+            
+            <form action="{% url 'store:newsletter_subscribe' %}" method="POST" id="newsletterForm">
+                {% csrf_token %}
+                <input type="email" name="email" placeholder="Enter your email address..." required>
+                <button type="submit">SUBSCRIBE</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        let slideIndex = 0;
+        let slides = document.querySelectorAll(".slide");
+        let dots = document.querySelectorAll(".dot");
+        let slideInterval;
+
+        function showSlides(index) {
+            // Hide all slides and remove active class from dots
+            slides.forEach(slide => slide.classList.remove("active"));
+            dots.forEach(dot => dot.classList.remove("active"));
+
+            // Set current index
+            slideIndex = index;
+            
+            // Loop back if out of bounds
+            if (slideIndex >= slides.length) { slideIndex = 0; }
+            if (slideIndex < 0) { slideIndex = slides.length - 1; }
+
+            // Show the active slide and dot
+            slides[slideIndex].classList.add("active");
+            dots[slideIndex].classList.add("active");
+        }
+
+        // Function called by clicking the dots
+        window.currentSlide = function(n) {
+            clearInterval(slideInterval); // Stop auto-slide when clicked
+            showSlides(n);
+            startAutoSlide(); // Restart auto-slide
+        }
+
+        function startAutoSlide() {
+            slideInterval = setInterval(function() {
+                showSlides(slideIndex + 1);
+            }, 4000); // 4000 milliseconds = 4 seconds
+        }
+
+        // Initialize slider
+        if(slides.length > 0) {
+            startAutoSlide();
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const modal = document.getElementById("newsletterModal");
+
+        function showNewsletter() {
+            // Checks if the user has already seen the popup in this session
+            if (!sessionStorage.getItem("newsletterShown")) {
+                modal.classList.add("show");
+                // Marks it as shown so it doesn't annoy them on every page reload
+                sessionStorage.setItem("newsletterShown", "true");
+            }
+            
+            // NOTE: If you want it to trigger literally EVERY time the page loads, 
+            // delete the 'if' statement above and just keep: modal.classList.add("show");
+        }
+
+        // Wait 1.5 seconds after the page loads before showing the popup
+        setTimeout(showNewsletter, 1500);
+
+        // Function to close the modal
+        window.closeNewsletter = function() {
+            modal.classList.remove("show");
+        };
+
+        // Close if the user clicks the dark background outside the white box
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeNewsletter();
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

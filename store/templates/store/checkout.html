@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Main Layout */
+    .checkout-container { 
+        max-width: 1100px; 
+        margin: 50px auto; 
+        padding: 0 40px; 
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+    }
+    
+    .checkout-header { 
+        font-family: 'Georgia', serif; /* Matches the elegant serif font in image */
+        font-size: 28px; 
+        color: #444; 
+        margin-bottom: 25px; 
+        font-weight: normal; 
+    }
+
+    /* Contact Section (Top) */
+    .contact-section { margin-bottom: 50px; }
+    .contact-header-row { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: baseline; 
+        max-width: 50%; /* Constrains to match left-side alignment */
+    }
+    .contact-header-row p { font-size: 14px; color: #555; }
+    .contact-header-row a { color: #3b82f6; text-decoration: none; font-weight: 500; }
+
+    /* Split Grid for Delivery & Payment */
+    .split-layout { 
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        gap: 60px; 
+        margin-bottom: 50px; 
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+    /* Universal Input Styling (Mimics the image) */
+    .checkout-container input[type="text"], 
+    .checkout-container input[type="email"], 
+    .checkout-container input[type="number"], 
+    .checkout-container select,
+    .checkout-container textarea {
+        width: 100%; 
+        padding: 16px 15px; 
+        border: 1px solid #d1d5db; 
+        background: #fff;
+        font-size: 14px; 
+        margin-bottom: 15px; 
+        box-sizing: border-box; 
+        outline: none;
+        color: #555;
+        transition: border 0.2s;
+    }
+    .checkout-container input:focus, .checkout-container select:focus { border-color: #a1a1aa; }
+    .checkout-container input::placeholder { color: #9ca3af; }
+    
+    /* Checkbox Styling */
+    .checkbox-row { 
+        display: flex; 
+        align-items: center; 
+        gap: 12px; 
+        margin-top: 5px; 
+        color: #666; 
+        font-size: 14px; 
+    }
+    .checkbox-row input[type="checkbox"] { 
+        width: 20px; 
+        height: 20px; 
+        cursor: pointer; 
+        border: 2px solid #333; 
+        border-radius: 2px;
+    }
+
+    /* Right Side: Payment/Summary Box */
+    .payment-box { 
+        background: #f4f5f7; /* Light gray from screenshot */
+        padding: 35px; 
+    }
+    
+    /* Styled Order Summary to mimic the white inputs in the payment box */
+    .summary-item {
+        background: #fff;
+        border: 1px solid #d1d5db;
+        padding: 18px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        color: #555;
+    }
+    .summary-total {
+        background: #fff;
+        border: 1px solid #d1d5db;
+        padding: 20px 18px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 16px;
+        font-weight: bold;
+        color: #000;
+    }
+
+    /* Bottom Centered Button */
+    .pay-btn-container { text-align: center; margin-top: 30px; }
+    .pay-btn { 
+        background: #f2929c; /* Pink color from your design */
+        color: #fff; 
+        font-size: 16px; 
+        font-weight: 600; 
+        padding: 18px 80px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        transition: background 0.2s; 
+        min-width: 350px; 
+    }
+    .pay-btn:hover { background: #e87b7b; }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .split-layout { grid-template-columns: 1fr; }
+        .contact-header-row { max-width: 100%; }
+    }
+</style>
+
+<div class="checkout-container">
+    <form method="post" class="checkout-layout">
+        {% csrf_token %}
+        
+        <div class="contact-section">
+            <div class="contact-header-row">
+    <h2 class="checkout-header">Contact</h2>
+    
+    {% if not user.is_authenticated %}
+        <p>Have an account? <a href="{% url 'store:login' %}">Log in</a></p>
+    {% else %}
+        <p style="font-size: 14px; color: #555;">
+            Logged in as <strong>{{ user.email }}</strong> 
+        </p>
+    {% endif %}
+</div>
+            
+            <div class="form-row" style="max-width: 50%;">
+                {{ form.email }}
+                {{ form.phone }} </div>
+        </div>
+        
+        <div class="split-layout">
+            <div class="delivery-section">
+                <h2 class="checkout-header">Delivery</h2>
+                
+                {{ form.country }}
+                
+                <div class="form-row">
+                    {{ form.first_name }}
+                    {{ form.last_name }}
+                </div>
+                
+                {{ form.address }}
+                
+                <div class="form-row">
+                    {{ form.city }}
+                    {{ form.state }}
+                </div>
+                
+                <div class="form-row">
+                    {{ form.pincode }}
+                    {{ form.coupon_code }}
+                </div>
+                
+                {% if coupon_msg %}
+                    <div style="color:#ff6666; font-size:12px; margin-top:-10px; margin-bottom:15px;">{{ coupon_msg }}</div>
+                {% endif %}
+                
+                <div style="display:none;">{{ form.notes }}</div> <div class="checkbox-row">
+                    <input type="checkbox" id="save_info_delivery">
+                    <label for="save_info_delivery">Save This Info For Future</label>
+                </div>
+            </div>
+            
+            <div class="payment-section">
+                <h2 class="checkout-header">Payment</h2>
+                
+                <div class="payment-box">
+                    
+                    <div class="summary-item" style="align-items: center; margin-bottom: 20px;">
+                        <span>Razorpay Secure Payment</span>
+                        <i class="fas fa-lock" style="color: #999;"></i>
+                    </div>
+                    
+                  <div class="summary-item">
+    <span>Subtotal</span>
+    <span>${{ subtotal }}</span>
+</div>
+
+{% if discount > 0 %}
+<div class="summary-item" style="color: #e87b7b;">
+    <span>Discount</span>
+    <span>-${{ discount }}</span>
+</div>
+{% endif %}
+
+<div class="summary-item">
+    <span>Shipping</span>
+    <span>${{ shipping_charge }}</span>
+</div>
+
+<div class="summary-total">
+    <span>Payable Total</span>
+    <span>${{ grand_total }}</span> 
+</div>
+
+                    <!-- <p style="font-size: 12px; color: #888; margin-bottom: 20px; line-height: 1.5;">
+                        You will be redirected to Cashfree to complete your purchase securely. Use test card: 4111 1111 1111 1111, CVV 123, any future expiry.
+                    </p> -->
+
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="save_info_pay" checked>
+                        <label for="save_info_pay">I agree to terms and conditions</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="pay-btn-container">
+            <button type="submit" class="pay-btn">Pay Now</button>
+        </div>
+        
+    </form>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const inputs = document.querySelectorAll('.checkout-layout input[type="text"], .checkout-layout input[type="email"], .checkout-layout input[type="number"]');
+        
+        inputs.forEach(input => {
+            if (!input.getAttribute('placeholder')) {
+                let name = input.getAttribute('name');
+                if (name) {
+                    // Converts "first_name" into "First Name"
+                    let placeholderText = name.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+                    input.setAttribute('placeholder', placeholderText);
+                }
+            }
+        });
+        
+        // Ensure dropdown has a clean default look
+        const selects = document.querySelectorAll('.checkout-layout select');
+        selects.forEach(select => {
+            select.style.color = '#555';
+        });
+    });
+</script>
+{% endblock %}

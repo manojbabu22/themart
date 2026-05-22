@@ -1,0 +1,378 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | The Mart{% endblock %}
+
+{% block content %}
+<style>
+    .breadcrumb {
+        max-width: 1200px;
+        margin: 20px auto 0;
+        padding: 0 40px;
+        color: #787878;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .breadcrumb a {
+        color: #787878;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        color: #46C389;
+    }
+
+    .section {
+        max-width: 1200px;
+        margin: 40px auto 60px;
+        padding: 0 40px;
+    }
+
+    .section-header {
+        margin-bottom: 24px;
+    }
+
+    .section-title {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+        color: #111;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 40px 24px;
+        margin-bottom: 40px;
+    }
+
+    .pagination-wrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .pagination-wrap a,
+    .pagination-wrap span {
+        min-width: 40px;
+        height: 40px;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #222;
+        font-weight: 600;
+        padding: 0 12px;
+    }
+
+    .pagination-wrap .current {
+        background: #111;
+        color: #fff;
+        border-color: #111;
+    }
+
+    .product-card {
+        position: relative;
+        text-align: left;
+    }
+
+    .product-thumb {
+        position: relative;
+        overflow: hidden;
+        background: #f8f8f8;
+        margin-bottom: 12px;
+        border-radius: 10px;
+    }
+
+    .product-card img {
+        width: 100%;
+        height: 350px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.35s ease;
+    }
+
+    .product-card:hover img {
+        transform: scale(1.03);
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: #fff;
+        color: #000;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 8px;
+        border-radius: 4px;
+        z-index: 2;
+    }
+
+    .action-icons {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        opacity: 0;
+        transform: translateX(8px);
+        transition: all 0.25s ease;
+        z-index: 2;
+    }
+
+    .product-card:hover .action-icons {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .action-icons button {
+        width: 34px;
+        height: 34px;
+        border: 1px solid #ddd;
+        background: #fff;
+        cursor: pointer;
+        border-radius: 50%;
+        color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .action-icons button:hover {
+        background: #333;
+        color: #fff;
+    }
+
+    .cart-form {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.25s ease;
+        z-index: 2;
+    }
+
+    .product-card:hover .cart-form {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .btn-add-cart {
+        width: 100%;
+        background: #fff;
+        color: #333;
+        border: 1px solid #333;
+        padding: 10px 14px;
+        font-size: 11px;
+        text-transform: uppercase;
+        cursor: pointer;
+        font-weight: 700;
+        transition: 0.2s ease;
+    }
+
+    .btn-add-cart:hover {
+        background: #333;
+        color: #fff;
+    }
+
+    .product-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .category-name {
+        text-transform: uppercase;
+        font-size: 12px;
+        color: #777;
+    }
+
+    .product-info h4 {
+        font-size: 14px;
+        font-weight: 400;
+        margin: 5px 0;
+        line-height: 1.5;
+    }
+
+    .price {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .old-price {
+        color: #aaa;
+        text-decoration: line-through;
+        margin-left: 5px;
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 50px;
+        color: #777;
+    }
+
+     .section-wrap { max-width: 1440px; margin: 0 5%; padding: 60px 40px; margin-bottom: 20px;}
+    .sec-title-wrap { margin-bottom: 30px; }
+    .sec-title { font-size: 28px; font-weight: 700; color: var(--eerie-black); margin-bottom: 8px; }
+ .insta-grid { display: flex; align-items: center; justify-content: center; margin-top: 30px; }
+    .insta-img { flex: 1; aspect-ratio: 3/4; overflow: hidden; }
+    .insta-img.tall { aspect-ratio: 2/3; transform: scale(1.05); z-index: 2; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    .insta-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    @media (max-width: 1200px) {
+        .products-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .breadcrumb,
+        .section {
+            padding: 0 16px;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px 16px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .products-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-title {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="breadcrumb">
+    <a href="{% url 'store:home' %}">Home</a>
+    <i class="fas fa-chevron-right"></i>
+    <span>{{ page_title }}</span>
+</div>
+
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">{{ page_title }}</h2>
+    </div>
+
+    <div class="products-grid">
+        {% for product in products %}
+            <div class="product-card">
+                <div class="product-thumb">
+                    <a href="{% url 'store:product_detail' product.slug %}" class="quick-view-trigger">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <img src="{% static 'store/image/no-image.png' %}" alt="{{ product.name }}">
+                        {% endif %}
+                    </a>
+
+                    {% if product.discount_percent > 0 %}
+                        <span class="product-badge">-{{ product.discount_percent }}%</span>
+                    {% elif product.is_new_arrival %}
+                        <span class="product-badge">NEW</span>
+                    {% endif %}
+
+                    <div class="action-icons">
+                        <button type="button" class="wishlist-btn" 
+        onclick="toggleWishlist(event, {{ product.pk }})" 
+        data-product-id="{{ product.pk }}"
+        aria-label="Add to wishlist">
+    <i class="far fa-heart" id="wishlist-icon-{{ product.pk }}"></i>
+</button>
+                        <button type="button" onclick="quickView({{ product.pk }})" aria-label="Quick view">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <form action="{% url 'store:add_to_cart' product.pk %}" method="post" class="cart-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-add-cart">Add to Cart</button>
+                    </form>
+                </div>
+
+                <div class="product-info">
+                    <span class="category-name">{{ product.category.name|default:"Uncategorized" }}</span>
+                    <h4>{{ product.name }}</h4>
+
+                    <div class="price">
+                        ${{ product.price }}
+                        {% if product.original_price %}
+                            <span class="old-price">${{ product.original_price }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="empty-state">No products found.</p>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination-wrap" role="navigation" aria-label="Pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&gender={{ selected_gender|urlencode }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort|urlencode }}">Prev</a>
+            {% endif %}
+
+            <span class="current">{{ page_obj.number }}</span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&gender={{ selected_gender|urlencode }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort|urlencode }}">Next</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+<section class="section-wrap" style="text-align: center; overflow: hidden;">
+    <h2 class="sec-title">Follow Us On Instagram</h2>
+    <div class="insta-grid">
+        <div class="insta-img"><img src="{% static 'store/image/image-2.png' %}" alt="Insta"></div>
+        <div class="insta-img tall"><img src="{% static 'store/image/image-3.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image-1.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image-4.png' %}" alt="Insta"></div>
+        <div class="insta-img tall"><img src="{% static 'store/image/image-5.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image.png' %}" alt="Insta"></div>
+    </div>
+</section>
+
+<script>
+    function toggleWishlist(e, productId) {
+    e.preventDefault();
+    const icon = document.getElementById(`wishlist-icon-${productId}`);
+
+    fetch(`/add-to-wishlist/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}', // Make sure this is in your base.html or a script tag
+            'Content-Type': 'application/json'
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Toggle between empty heart and solid heart
+            icon.classList.toggle('far');
+            icon.classList.toggle('fas');
+            icon.style.color = '#ef5a5a'; // Turn red
+        }
+    })
+    .catch(err => console.error('Error:', err));
+}
+</script>
+{% endblock %}

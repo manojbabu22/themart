@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .orders-container { 
+        max-width: 1000px; 
+        margin: 60px auto 100px; 
+        padding: 0 40px; 
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+    }
+    
+    .orders-header { 
+        font-family: 'Georgia', serif; 
+        font-size: 28px; 
+        color: #333; 
+        margin-bottom: 30px; 
+        font-weight: normal;
+    }
+    
+    .orders-table-wrapper {
+        border: 1px solid #eee;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .orders-table { 
+        width: 100%; 
+        border-collapse: collapse; 
+    }
+    
+    .orders-table th { 
+        text-align: left; 
+        padding: 20px 25px; 
+        color: #555; 
+        font-weight: 600; 
+        font-size: 13px; 
+        border-bottom: 1px solid #eee; 
+        background: #fafafa;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .orders-table td { 
+        padding: 25px; 
+        color: #555; 
+        font-size: 15px; 
+        border-bottom: 1px solid #eee; 
+        vertical-align: middle;
+    }
+    
+    .orders-table tr:last-child td { border-bottom: none; }
+
+    /* Dynamic Status Badges */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Status Colors */
+    .status-pending { background: #fef3c7; color: #b45309; }
+    .status-processing { background: #e0f2fe; color: #0369a1; }
+    .status-paid { background: #dcfce7; color: #15803d; }
+    .status-failed { background: #fee2e2; color: #b91c1c; }
+    .status-shipped { background: #f3e8ff; color: #7e22ce; }
+    .status-delivered { background: #dcfce7; color: #15803d; }
+    .status-default { background: #f3f4f6; color: #4b5563; }
+
+    /* Action Pill Button */
+    .btn-view {
+        display: inline-block;
+        padding: 10px 20px;
+        background: #f4f5f7;
+        border: 1px solid #e5e7eb;
+        border-radius: 25px;
+        color: #3a3b58;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .btn-view:hover { background: #e5e7eb; }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    .empty-state i { font-size: 48px; color: #d1d5db; margin-bottom: 20px; }
+    
+    .btn-shop {
+        display: inline-block;
+        background: #f2929c; 
+        color: #fff;
+        padding: 15px 35px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        margin-top: 20px;
+        transition: 0.2s;
+    }
+    .btn-shop:hover { background: #e87b7b; }
+
+    @media (max-width: 768px) {
+        .orders-table, .orders-table tbody, .orders-table tr, .orders-table td { display: block; width: 100%; }
+        .orders-table thead { display: none; }
+        .orders-table td { text-align: right; padding: 15px; position: relative; }
+        .orders-table td::before { 
+            content: attr(data-label); 
+            position: absolute; left: 15px; 
+            font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; 
+        }
+    }
+</style>
+
+<div class="orders-container">
+    <h1 class="orders-header">My Orders</h1>
+
+    <div class="orders-table-wrapper">
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td data-label="Order #"><strong>#{{ order.order_number }}</strong></td>
+                    <td data-label="Date">{{ order.created_at|date:"M d, Y"|default:"Recently" }}</td>
+                    <td data-label="Amount">${{ order.total_amount }}</td>
+                    
+                    <td data-label="Payment">
+                        {% if order.payment_status|lower == 'paid' or order.payment_status|lower == 'success' %}
+                            <span style="color: #15803d; font-weight: 600;"><i class="fas fa-check-circle"></i> Paid</span>
+                        {% elif order.payment_status|lower == 'failed' %}
+                            <span style="color: #b91c1c; font-weight: 600;"><i class="fas fa-times-circle"></i> Failed</span>
+                        {% else %}
+                            <span style="color: #b45309; font-weight: 600;"><i class="fas fa-clock"></i> Pending</span>
+                        {% endif %}
+                    </td>
+
+                    <td data-label="Status">
+                        {% if order.status|lower == 'pending' %}
+                            <span class="status-badge status-pending">Pending</span>
+                        {% elif order.status|lower == 'processing' %}
+                            <span class="status-badge status-processing">Processing</span>
+                        {% elif order.status|lower == 'shipped' %}
+                            <span class="status-badge status-shipped">Shipped</span>
+                        {% elif order.status|lower == 'delivered' %}
+                            <span class="status-badge status-delivered">Delivered</span>
+                        {% else %}
+                            <span class="status-badge status-default">{{ order.status|default:"Processing" }}</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td data-label="Action" style="text-align: right;">
+    <a href="{% url 'store:order_detail' order.id %}" class="btn-view">View Details</a>
+</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fas fa-box-open"></i>
+                            <h3>You haven't placed any orders yet.</h3>
+                            <p style="color: #888; margin-bottom: 20px;">When you make a purchase, it will appear here.</p>
+                            <a href="{% url 'store:shop' %}" class="btn-shop">Start Shopping</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

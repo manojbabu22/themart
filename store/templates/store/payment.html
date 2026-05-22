@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .payment-container {
+        max-width: 550px;
+        margin: 80px auto 120px;
+        padding: 0 20px;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    .payment-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 50px 40px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    }
+
+    .payment-card h2 {
+        font-family: 'Georgia', serif;
+        font-size: 28px;
+        color: #333;
+        margin-bottom: 12px;
+        font-weight: normal;
+    }
+
+    .payment-card p {
+        color: #6b7280;
+        font-size: 15px;
+        margin-bottom: 30px;
+        line-height: 1.5;
+    }
+
+    .order-details-box {
+        background: #f9fafb;
+        border: 1px dashed #d1d5db;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 35px;
+        text-align: left;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 14px;
+        color: #4b5563;
+    }
+
+    .detail-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .btn-pay {
+        background: #f2929c;
+        color: #fff;
+        width: 100%;
+        padding: 18px;
+        border-radius: 30px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="payment-container">
+    <div class="payment-card">
+        <h2>Proceed to Razorpay</h2>
+        <p>Click below to securely complete your payment.</p>
+
+        <div class="order-details-box">
+            <div class="detail-row">
+                <span>Order Number:</span>
+                <span>#{{ order.order_number }}</span>
+            </div>
+            <div class="detail-row">
+                <span>Amount:</span>
+                <span>${{ order.final_amount }}</span>
+            </div>
+        </div>
+
+        <button id="payBtn" class="btn-pay">Pay Now</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const options = {
+            // CHANGE THIS LINE: Remove the hardcoded string and use the Django variable
+            key: "{{ razorpay_key_id }}", 
+            
+            amount: "{{ amount_paise }}",  
+            currency: "INR",               
+            name: "The Mart",
+            description: "Order Payment",
+            
+            // ENSURE THIS IS ALSO A VARIABLE
+            order_id: "{{ razorpay_order_id }}", 
+            
+            handler: function (response) {
+                const form = document.createElement("form");
+                form.method = "POST";
+                form.action = "{{ callback_url }}";
+
+                const inputs = {
+                    "razorpay_payment_id": response.razorpay_payment_id,
+                    "razorpay_order_id": response.razorpay_order_id,
+                    "razorpay_signature": response.razorpay_signature
+                };
+
+                for (const key in inputs) {
+                    const input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = key;
+                    input.value = inputs[key];
+                    form.appendChild(input);
+                }
+
+                document.body.appendChild(form);
+                form.submit();
+            },
+            prefill: {
+                name: "{{ order.first_name }} {{ order.last_name }}",
+                email: "{{ order.email }}",
+                contact: "{{ order.phone }}"
+            },
+            theme: {
+                color: "#f2929c"
+            }
+        };
+
+        const rzp = new Razorpay(options);
+
+        document.getElementById("payBtn").addEventListener("click", function (e) {
+            rzp.open();
+            e.preventDefault();
+        });
+    });
+</script>
+{% endblock %}

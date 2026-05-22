@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Invoice #{{ order.order_number }}</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; line-height: 1.5; padding: 40px; }
+        .invoice-header { border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 40px; }
+        .invoice-title { font-size: 32px; color: #333; margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+        .invoice-details { margin-top: 10px; color: #666; font-size: 14px; }
+        
+        .row { width: 100%; display: table; margin-bottom: 40px; }
+        .col { display: table-cell; width: 50%; }
+        
+        .billing-title { font-size: 12px; text-transform: uppercase; color: #888; font-weight: bold; margin-bottom: 5px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 40px; }
+        th { text-align: left; padding: 12px 10px; background: #f4f5f7; border-bottom: 2px solid #ddd; font-size: 13px; text-transform: uppercase; color: #555; }
+        td { padding: 15px 10px; border-bottom: 1px solid #eee; font-size: 14px; }
+        .right { text-align: right; }
+        
+        .totals-box { width: 300px; float: right; border-top: 2px solid #333; padding-top: 15px; }
+        .total-row { display: table; width: 100%; margin-bottom: 8px; font-size: 14px; }
+        .total-row.grand { font-size: 18px; font-weight: bold; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; }
+        .total-label { display: table-cell; text-align: left; }
+        .total-value { display: table-cell; text-align: right; }
+        
+        .footer { clear: both; padding-top: 50px; text-align: center; color: #888; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="invoice-header">
+        <h1 class="invoice-title">Invoice</h1>
+        <div class="invoice-details">
+            <strong>Order #:</strong> {{ order.order_number }}<br>
+            <strong>Date:</strong> {{ order.created_at|date:"F d, Y" }}<br>
+            <strong>Status:</strong> {{ order.payment_status|title }}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="billing-title">Billed To:</div>
+            <strong>{{ order.first_name }} {{ order.last_name }}</strong><br>
+            {{ order.email }}<br>
+            {{ order.phone }}
+        </div>
+        <div class="col">
+            <div class="billing-title">Shipped To:</div>
+            {{ order.address }}<br>
+            {{ order.city }}, {{ order.state }} {{ order.pincode }}<br>
+            {{ order.country }}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item Description</th>
+                <th style="text-align: center;">Qty</th>
+                <th class="right">Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>
+                    <strong>{{ item.name }}</strong>
+                    {% if item.size %}<br><span style="color: #888; font-size: 12px;">Size: {{ item.size }}</span>{% endif %}
+                    {% if item.color %}<br><span style="color: #888; font-size: 12px;">Color: {{ item.color }}</span>{% endif %}
+                </td>
+                <td style="text-align: center;">{{ item.quantity }}</td>
+                <td class="right">Rs. {{ item.price }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="totals-box">
+        <div class="total-row">
+            <span class="total-label">Subtotal</span>
+            <span class="total-value">Rs. {{ order.total_amount }}</span>
+        </div>
+        
+        {% if order.discount_amount > 0 %}
+        <div class="total-row" style="color: #ef4444;">
+            <span class="total-label">Discount {% if order.coupon_code %}({{ order.coupon_code }}){% endif %}</span>
+            <span class="total-value">-Rs. {{ order.discount_amount }}</span>
+        </div>
+        {% endif %}
+        
+        <div class="total-row">
+            <span class="total-label">Shipping</span>
+            <span class="total-value">Rs. {{ order.shipping_charge }}</span>
+        </div>
+        
+        <div class="total-row grand">
+            <span class="total-label">Total Paid</span>
+            <span class="total-value">Rs. {{ order.total_amount|add:order.shipping_charge }}</span>
+        </div>
+    </div>
+
+    <div class="footer">
+        Thank you for shopping with us!
+    </div>
+
+</body>
+</html>

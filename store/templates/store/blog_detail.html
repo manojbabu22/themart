@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block nav_blog %}active{% endblock %}
+
+{% block content %}
+<style>
+    /* Editorial Layout */
+    .article-container {
+        max-width: 750px; /* Narrower width for optimal reading */
+        margin: 60px auto 120px;
+        padding: 0 20px;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        color: #111;
+    }
+
+    /* Clean Breadcrumb */
+    .ew-breadcrumb {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 50px;
+        color: #888;
+    }
+    .ew-breadcrumb a {
+        color: #111;
+        text-decoration: none;
+        font-weight: 600;
+        transition: opacity 0.2s;
+    }
+    .ew-breadcrumb a:hover { opacity: 0.6; }
+    .ew-breadcrumb i { font-size: 9px; margin: 0 10px; color: #d1d5db; }
+
+    /* Header Section */
+    .article-header {
+        margin-bottom: 40px;
+    }
+
+    .article-tag {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #111;
+        margin-bottom: 25px;
+    }
+
+    .article-title {
+        font-size: 52px;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: -1.5px;
+        margin: 0 0 25px 0;
+    }
+
+    /* Meta Info (Date & Author) */
+    .article-meta {
+        font-size: 13px;
+        color: #666;
+        border-top: 1px solid #e5e7eb;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 16px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Hero Image */
+   .article-hero {
+    width: 100%;
+    max-width: 450px; /* Restricts how wide it gets so the portrait isn't massive */
+    aspect-ratio: 3 / 4; /* Classic portrait/vertical photograph ratio */
+    object-fit: cover; /* Fills the frame beautifully without warping */
+    margin: 0 auto 50px auto; /* Centers the image perfectly */
+    display: block; /* Required for the centering to work */
+    background: #f4f5f7;
+}
+
+    /* Content Typography */
+    .article-content {
+        font-size: 18px;
+        line-height: 1.8;
+        color: #333;
+    }
+
+    .article-content p {
+        margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+        .article-title { font-size: 38px; }
+        .article-hero { aspect-ratio: 4 / 3; }
+    }
+</style>
+
+<div class="article-container">
+    
+    <div class="ew-breadcrumb">
+        <a href="{% url 'store:home' %}">Home</a> <i class="fas fa-chevron-right"></i> 
+        <a href="{% url 'store:blog' %}">The Latest</a> <i class="fas fa-chevron-right"></i> 
+        <span style="color: #888;">Article</span>
+    </div>
+
+    <div class="article-header">
+        <div class="article-tag">{{ post.category.name|default:"Style" }}</div>
+        <h1 class="article-title">{{ post.title }}</h1>
+        <div class="article-meta">
+            <span>By <strong>everworld</strong></span>
+            <span>{{ post.published_at|date:'F d, Y' }}</span>
+        </div>
+    </div>
+
+    {% if post.thumbnail %}
+        <img src="{{ post.thumbnail.url }}" alt="{{ post.title }}" class="article-hero">
+    {% else %}
+        <div class="article-hero" style="display:flex; align-items:center; justify-content:center;">
+            <i class="fas fa-image" style="font-size: 40px; color: #ccc;"></i>
+        </div>
+    {% endif %}
+
+    <div class="article-content">
+        {{ post.content|linebreaks }}
+    </div>
+    
+</div>
+{% endblock %}

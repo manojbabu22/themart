@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block nav_blog %}active{% endblock %}
+
+{% block content %}
+<style>
+    /* Main Layout */
+    .everworld-container {
+        max-width: 1200px;
+        margin: 40px auto 100px;
+        padding: 0 40px;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        color: #111;
+    }
+
+    /* 1. Header Section (Image 1) */
+    .ew-top-line {
+        height: 12px;
+        background-color: #222;
+        width: 100%;
+        margin-bottom: 30px;
+    }
+
+    .ew-header h1 {
+        font-size: 110px;
+        font-weight: 400;
+        letter-spacing: -3px;
+        margin: 0 0 15px 0;
+        line-height: 1;
+    }
+
+    .ew-header p {
+        font-size: 18px;
+        line-height: 1.6;
+        color: #111;
+        margin: 0;
+    }
+
+    /* Section Headings */
+    .ew-section-title {
+        font-size: 42px;
+        font-weight: 600;
+        margin: 80px 0 30px;
+        letter-spacing: -0.5px;
+    }
+
+    /* 2. The Latest Grid (Image 2) */
+    .ew-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+    }
+
+    .post-card {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+    /* Enforce strict square aspect ratio for Latest blogs */
+    .post-card img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        margin-bottom: 20px;
+        background: #f4f5f7;
+    }
+
+    .post-card h3 {
+        font-size: 24px;
+        font-weight: 400;
+        margin: 0 0 15px 0;
+        line-height: 1.3;
+    }
+
+    /* Pill Tag */
+    .post-tag {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #111;
+    }
+
+    /* Load More Button */
+    .load-more-wrapper {
+        text-align: center;
+        margin: 60px 0;
+    }
+
+    .btn-load-more {
+        background: #ef8a94; /* Salmon pink from image */
+        color: #fff;
+        border: none;
+        padding: 16px 35px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .btn-load-more:hover {
+        background: #e07b85;
+    }
+
+    /* 3. Our Progress (Image 3) */
+    .progress-card img {
+        width: 100%;
+        aspect-ratio: 3 / 2; /* Rectangular landscape format */
+        object-fit: contain;
+        margin-bottom: 15px;
+    }
+
+    .progress-card h3 {
+        font-size: 22px;
+        font-weight: 400;
+        margin: 0;
+    }
+
+     .section-wrap { max-width: 1440px; margin: 0 5%; padding: 60px 40px; margin-bottom: 20px;}
+    .sec-title-wrap { margin-bottom: 30px; }
+    .sec-title { font-size: 28px; font-weight: 700; color: var(--eerie-black); margin-bottom: 8px; }
+ .insta-grid { display: flex; align-items: center; justify-content: center; margin-top: 30px; }
+    .insta-img { flex: 1; aspect-ratio: 3/4; overflow: hidden; }
+    .insta-img.tall { aspect-ratio: 2/3; transform: scale(1.05); z-index: 2; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    .insta-img img { width: 100%; height: 100%; object-fit: cover; }
+
+
+    /* Responsive Design for Mobile */
+    @media (max-width: 992px) {
+        .ew-header h1 { font-size: 70px; }
+        .ew-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+        .ew-container { padding: 0 20px; }
+        .ew-header h1 { font-size: 50px; }
+        .ew-grid { grid-template-columns: 1fr; }
+        .ew-section-title { font-size: 32px; }
+    }
+</style>
+
+<div class="everworld-container">
+    
+    <div class="ew-header">
+        <div class="ew-top-line"></div>
+        <h1>everworld</h1>
+        <p>We're on a mission to clean up a dirty industry.<br>
+        These are the people, stories, and ideas that will help us get there.</p>
+    </div>
+
+    <h2 class="ew-section-title">The Latest</h2>
+    <div class="ew-grid">
+        {% for post in posts %}
+        <a href="{% url 'store:blog_detail' post.slug %}" class="post-card">
+            {% if post.thumbnail %}
+                <img src="{{ post.thumbnail.url }}" alt="{{ post.title }}">
+            {% else %}
+                <div style="aspect-ratio:1/1; background:#f4f5f7; display:flex; align-items:center; justify-content:center; margin-bottom: 20px;">
+                    <i class="fas fa-image" style="font-size: 40px; color: #ccc;"></i>
+                </div>
+            {% endif %}
+            
+            <h3>{{ post.title }}</h3>
+            <div class="post-tag">{{ post.category.name|default:"Style" }}</div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="load-more-wrapper">
+        <button class="btn-load-more">Load more Articals</button>
+    </div>
+
+    <h2 class="ew-section-title">Our Progress</h2>
+    <div class="ew-grid">
+        <div class="progress-card">
+            <img src="{% static 'store/image/cc.webp' %}" alt="Carbon Commitment">
+            <h3>Carbon Commitment</h3>
+        </div>
+        <div class="progress-card">
+            <img src="{% static 'store/image/ei.webp' %}" alt="Environmental Initiatives">
+            <h3>Environmental Initiatives</h3>
+        </div>
+        <div class="progress-card">
+            <img src="{% static 'store/image/bf.webp' %}" alt="Better Factories">
+            <h3>Better Factories</h3>
+        </div>
+    </div>
+
+   
+
+</div>
+
+ <section class="section-wrap" style="text-align: center; overflow: hidden;">
+    <h2 class="sec-title">Follow Us On Instagram</h2>
+    <div class="insta-grid">
+        <div class="insta-img"><img src="{% static 'store/image/image-2.png' %}" alt="Insta"></div>
+        <div class="insta-img tall"><img src="{% static 'store/image/image-3.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image-1.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image-4.png' %}" alt="Insta"></div>
+        <div class="insta-img tall"><img src="{% static 'store/image/image-5.png' %}" alt="Insta"></div>
+        <div class="insta-img"><img src="{% static 'store/image/image.png' %}" alt="Insta"></div>
+    </div>
+</section>
+{% endblock %}

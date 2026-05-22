@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .order-detail-container { 
+        max-width: 900px; 
+        margin: 50px auto 100px; 
+        padding: 0 40px; 
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+    }
+    
+    .back-link {
+        display: inline-block;
+        color: #888;
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 25px;
+        transition: color 0.2s;
+    }
+    .back-link:hover { color: #333; }
+
+    .detail-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+    }
+
+    .detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .detail-header h1 {
+        font-family: 'Georgia', serif;
+        font-size: 26px;
+        color: #333;
+        margin: 0;
+        font-weight: normal;
+    }
+
+    /* Dynamic Status Badges */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .status-pending { background: #fef3c7; color: #b45309; }
+    .status-processing { background: #e0f2fe; color: #0369a1; }
+    .status-paid, .status-delivered { background: #dcfce7; color: #15803d; }
+    .status-failed { background: #fee2e2; color: #b91c1c; }
+
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 40px;
+    }
+
+    .info-block h3 {
+        font-size: 14px;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+        margin-top: 0;
+    }
+
+    .info-block p {
+        font-size: 15px;
+        color: #333;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Items Table */
+    .items-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+    .items-table th { 
+        text-align: left; 
+        padding: 15px 10px; 
+        color: #888; 
+        font-weight: 600; 
+        font-size: 12px; 
+        text-transform: uppercase;
+        border-bottom: 1px solid #eee; 
+    }
+    .items-table td { padding: 20px 10px; color: #333; font-size: 15px; border-bottom: 1px solid #eee; }
+    .items-table td.qty-col { text-align: center; }
+    .items-table td.total-col { text-align: right; font-weight: 500; }
+    .items-table th.total-col { text-align: right; }
+
+    /* Summary Box */
+    .summary-box {
+        width: 300px;
+        margin-left: auto;
+        background: #f9fafb;
+        border: 1px dashed #d1d5db;
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: #555;
+    }
+    
+    .summary-row.total {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px dashed #ccc;
+        font-size: 16px;
+        font-weight: bold;
+        color: #111;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+        .info-grid { grid-template-columns: 1fr; gap: 25px; }
+        .summary-box { width: 100%; box-sizing: border-box; }
+    }
+</style>
+
+<div class="order-detail-container">
+    <a href="{% url 'store:my_orders' %}" class="back-link"><i class="fas fa-arrow-left"></i> Back to My Orders</a>
+
+    <div class="detail-card">
+        <div class="detail-header">
+            <div>
+                <h1>Order #{{ order.order_number }}</h1>
+                <p style="color: #888; font-size: 14px; margin: 5px 0 0;">Placed on {{ order.created_at|date:"F d, Y" }}</p>
+            </div>
+            
+            <div>
+                {% if order.status|lower == 'pending' %}
+                    <span class="status-badge status-pending">Pending</span>
+                {% elif order.status|lower == 'processing' %}
+                    <span class="status-badge status-processing">Processing</span>
+                {% elif order.status|lower == 'delivered' %}
+                    <span class="status-badge status-delivered">Delivered</span>
+                {% else %}
+                    <span class="status-badge status-processing">{{ order.status|default:"Processing" }}</span>
+                {% endif %}
+
+                <a href="{% url 'store:download_invoice' order.id %}" style="display: block; margin-top: 15px; background: #333; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 600;">
+            <i class="fas fa-file-pdf"></i> Download Bill
+        </a>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-block">
+                <h3>Delivery Address</h3>
+                <p>
+                    <strong>{{ order.first_name }} {{ order.last_name }}</strong><br>
+                    {{ order.address }}<br>
+                    {{ order.city }}, {{ order.state }} {{ order.pincode }}<br>
+                    {{ order.country }}
+                </p>
+            </div>
+            
+            <div class="info-block">
+                <h3>Contact & Payment</h3>
+                <p>
+                    Email: {{ order.email }}<br>
+                    Phone: {{ order.phone }}<br><br>
+                    Payment Status: 
+                    {% if order.payment_status|lower == 'paid' or order.payment_status|lower == 'success' %}
+                        <strong style="color: #15803d;">Paid</strong>
+                    {% else %}
+                        <strong style="color: #b91c1c;">{{ order.payment_status|title }}</strong>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <h3 style="font-size: 16px; color: #333; margin-bottom: 15px;">Order Items</h3>
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th class="qty-col">Qty</th>
+                    <th class="total-col">Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        {{ item.name }}
+                        {% if item.size %}<span style="color: #888; font-size: 12px; display: block;">Size: {{ item.size }}</span>{% endif %}
+                        {% if item.color %}<span style="color: #888; font-size: 12px; display: block;">Color: {{ item.color }}</span>{% endif %}
+                    </td>
+                    <td class="qty-col">{{ item.quantity }}</td>
+                    <td class="total-col">${{ item.price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="summary-box">
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>${{ order.total_amount }}</span>
+            </div>
+            
+            {% if order.discount_amount > 0 %}
+            <div class="summary-row" style="color: #e87b7b;">
+                <span>Discount {% if order.coupon_code %}({{ order.coupon_code }}){% endif %}</span>
+                <span>-${{ order.discount_amount }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span>${{ order.shipping_charge }}</span>
+            </div>
+            
+            <div class="summary-row total">
+                <span>Total</span>
+                <span>${{ order.total_amount|add:order.shipping_charge }}</span>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
